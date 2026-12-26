@@ -13,7 +13,7 @@ function matchesFilter(recipe: Recipe, filter: RecipeFilter | null): boolean {
   if (filter === null) return true;
   if (filter === 'sopas') return recipe.kind === 'soupMeal';
   if (filter === 'anteriores') return false;
-  if (filter === 'ichef') return recipe.devices.includes('ichef') || (recipe.kind === 'modular' && recipe.methods.length > 0);
+  if (filter === 'ichef') return recipe.devices.includes('ichef');
   return recipe.category === filter;
 }
 

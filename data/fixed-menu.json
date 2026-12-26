@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": "3.0.0-fixed-recipes-protein-swap",
+  "dataVersion": "2026-12-25-fixed-protein-airfryer-v3",
+  "title": "Menú 2027 — recetas fijas y proteína intercambiable",
+  "proteinReference": {
+    "approxAnimalProteinG": 46,
+    "weightBasis": "raw",
+    "priority": "similar_protein_not_equal_calories",
+    "precision": "practical rounded grams; label-specific nutrition overrides generic estimates"
+  },
+  "proteinOptions": [
+    {
+      "id": "chicken",
+      "label": "Pollo",
+      "ingredientId": "chicken_breast",
+      "grams": 200,
+      "weightBasis": "raw",
+      "estimatedProteinG": 46,
+      "airFryer": {
+        "temperatureC": 190,
+        "minutesRange": [
+          14,
+          20
+        ],
+        "internalTemperatureC": 74,
+        "instruction": "Secá la pechuga descongelada, usá filetes de grosor parejo, acomodá en una sola capa. Dales vuelta a mitad y verificá 74 °C internos en la parte más gruesa."
+      }
+    },
+    {
+      "id": "beef",
+      "label": "Carne vacuna magra",
+      "ingredientId": "lean_beef",
+      "grams": 220,
+      "weightBasis": "raw",
+      "estimatedProteinG": 46.2,
+      "airFryer": {
+        "temperatureC": 200,
+        "minutesRange": [
+          8,
+          15
+        ],
+        "internalTemperatureC": 63,
+        "restMinutes": 3,
+        "groundMeatTemperatureC": 71,
+        "instruction": "Usá un bife entero y magro, descongelado y seco; cociná en una capa y da vuelta a mitad. Verificá al menos 63 °C internos y dejá reposar 3 minutos. La carne picada requiere 71 °C."
+      }
+    },
+    {
+      "id": "salmon",
+      "label": "Salmón",
+      "ingredientId": "salmon",
+      "grams": 230,
+      "weightBasis": "raw",
+      "estimatedProteinG": 46,
+      "airFryer": {
+        "temperatureC": 185,
+        "minutesRange": [
+          10,
+          16
+        ],
+        "internalTemperatureC": 63,
+        "instruction": "Secá el filete descongelado y colocá con la piel hacia abajo si tiene. Cociná hasta llegar a 63 °C internos."
+      }
+    },
+    {
+      "id": "shrimp",
+      "label": "Camarones",
+      "ingredientId": "shrimp",
+      "grams": 240,
+      "weightBasis": "raw",
+      "estimatedProteinG": 45.6,
+      "airFryer": {
+        "temperatureC": 190,
+        "minutesRange": [
+          5,
+          9
+        ],
+        "instruction": "Secá los camarones crudos, pelados y descongelados, distribuí en una sola capa y mové a mitad. Cociná hasta que estén firmes, perlados y opacos por completo. No uses el tiempo como único criterio de cocción.",
+        "doneness": "Carne firme, perlada y opaca en todo el camarón."
+      }
+    }
+  ],
+  "mainRecipes": [
+    {
+      "id": "fixed_med_chicken",
+      "title": "Pollo mediterráneo con papas y verduras",
+      "baseName": "Papas al vapor, brócoli y zanahoria asados",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "chicken",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "potato",
+          "grams": 250
+        },
+        {
+          "ingredientId": "broccoli",
+          "grams": 150
+        },
+        {
+          "ingredientId": "carrot",
+          "grams": 100
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "lemon_juice",
+          "grams": 10
+        },
+        {
+          "ingredientId": "oregano_fresh",
+          "grams": 2
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 4
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 25,
+        "scheduleHint": "Iniciá las papas en iChef y las verduras en Air Fryer al mismo tiempo. En una Air Fryer de una cesta, retirá las verduras a un plato limpio antes de cocinar la proteína; no amontones alimentos. Con cestas independientes compatibles podés solapar ambas tareas. El tiempo de proteína depende de la carne elegida.",
+        "fixedTasks": [
+          {
+            "id": "steam_potatoes",
+            "appliance": "ichef",
+            "label": "Papas al vapor",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              18,
+              28
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "potato",
+                "grams": 250
+              },
+              {
+                "ingredientId": "lemon_juice",
+                "grams": 5
+              },
+              {
+                "ingredientId": "oregano_fresh",
+                "grams": 2
+              }
+            ],
+            "instruction": "Cortá papa en cubos de 2 cm. Cociná al vapor hasta que esté tierna. Terminá con limón y orégano. Cargá agua según el mínimo del manual, usá vaporera/canasta compatible y no abras hacia tu cara.",
+            "mode": "steam",
+            "temperatureC": null,
+            "speed": null,
+            "modelVerificationRequired": true
+          },
+          {
+            "id": "roast_vegetables",
+            "appliance": "air_fryer",
+            "label": "Brócoli y zanahoria asados",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              13,
+              19
+            ],
+            "temperatureC": 185,
+            "ingredientUses": [
+              {
+                "ingredientId": "broccoli",
+                "grams": 150
+              },
+              {
+                "ingredientId": "carrot",
+                "grams": 100
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              }
+            ],
+            "instruction": "Cortá la zanahoria en rodajas finas y el brócoli en flores; secá, mezclá con aceite. Empezá por la zanahoria 5–7 min y agregá el brócoli hasta que estén tiernos y dorados. Pasá a un plato limpio antes de poner la proteína cruda.",
+            "resourceId": "air_fryer_basket",
+            "beforeProtein": true
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            },
+            {
+              "ingredientId": "garlic",
+              "grams": 4
+            },
+            {
+              "ingredientId": "lemon_juice",
+              "grams": 5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Condimentá la proteína con el aceite y ajo (agregá el ajo en los últimos minutos para que no se queme). Terminá con el limón.",
+          "cookingParametersSource": "selectedProteinOption.airFryer",
+          "dependsOnTaskIds": [
+            "roast_vegetables"
+          ]
+        },
+        "serve": "Serví proteína, papas y verduras asadas; si las papas terminan antes, mantenelas tapadas brevemente."
+      },
+      "legacyRecipeHints": [
+        "med_chicken"
+      ]
+    },
+    {
+      "id": "fixed_beef_sweetpotato",
+      "title": "Carne con boniato y ensalada",
+      "baseName": "Boniato, rúcula, tomate y cebolla",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "beef",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "sweet_potato",
+          "grams": 250
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "oregano_fresh",
+          "grams": 2
+        },
+        {
+          "ingredientId": "arugula",
+          "grams": 50
+        },
+        {
+          "ingredientId": "tomato",
+          "grams": 160
+        },
+        {
+          "ingredientId": "onion",
+          "grams": 40
+        },
+        {
+          "ingredientId": "lemon_juice",
+          "grams": 10
+        },
+        {
+          "ingredientId": "black_pepper",
+          "grams": 0.5
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 24,
+        "scheduleHint": "Arrancá por el boniato, armá la ensalada mientras se cocina y programá la proteína para terminar cerca del boniato.",
+        "fixedTasks": [
+          {
+            "id": "sweetpotato",
+            "appliance": "ichef",
+            "label": "Boniato al vapor",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              18,
+              28
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "sweet_potato",
+                "grams": 250
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 4
+              },
+              {
+                "ingredientId": "oregano_fresh",
+                "grams": 2
+              }
+            ],
+            "instruction": "Cortá el boniato en cubos de 2 cm; cociná al vapor hasta que esté tierno. Terminá con aceite y orégano. Cargá el agua mínima según el manual, utilizá exclusivamente la vaporera/canasta compatible y no abras hacia tu cara.",
+            "mode": "steam",
+            "temperatureC": null,
+            "speed": null,
+            "modelVerificationRequired": true
+          },
+          {
+            "id": "salad",
+            "appliance": "none",
+            "label": "Ensalada fresca",
+            "startOffsetMinutes": 3,
+            "durationMinutesRange": [
+              4,
+              6
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "arugula",
+                "grams": 50
+              },
+              {
+                "ingredientId": "tomato",
+                "grams": 160
+              },
+              {
+                "ingredientId": "onion",
+                "grams": 40
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 2
+              },
+              {
+                "ingredientId": "lemon_juice",
+                "grams": 10
+              }
+            ],
+            "instruction": "Lavá y cortá los vegetales; mezclá con aceite y limón y reservá en frío."
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 4
+            },
+            {
+              "ingredientId": "black_pepper",
+              "grams": 0.5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con el aceite y la pimienta.",
+          "cookingParametersSource": "selectedProteinOption.airFryer"
+        },
+        "serve": "Serví proteína, boniato y ensalada fresca."
+      },
+      "legacyRecipeHints": [
+        "beef_plate"
+      ]
+    },
+    {
+      "id": "fixed_salmon_lemon",
+      "title": "Salmón al limón con papas y brócoli",
+      "baseName": "Papas y brócoli al limón",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "salmon",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "potato",
+          "grams": 250
+        },
+        {
+          "ingredientId": "broccoli",
+          "grams": 250
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "lemon_juice",
+          "grams": 15
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 3
+        },
+        {
+          "ingredientId": "black_pepper",
+          "grams": 0.5
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 24,
+        "scheduleHint": "Empezá por las papas; sincronizá la Air Fryer para que la proteína termine cerca de las verduras.",
+        "fixedTasks": [
+          {
+            "id": "steam_sides",
+            "appliance": "ichef",
+            "label": "Papas y brócoli al vapor",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              20,
+              28
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "potato",
+                "grams": 250
+              },
+              {
+                "ingredientId": "broccoli",
+                "grams": 250
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              },
+              {
+                "ingredientId": "lemon_juice",
+                "grams": 8
+              }
+            ],
+            "instruction": "Iniciá la papa en cubos y añadí el brócoli en los últimos 8–12 minutos si la vaporera admite acceso seguro. Terminá con aceite y limón. Cargá el agua mínima según el manual, utilizá exclusivamente la vaporera/canasta compatible y no abras hacia tu cara.",
+            "mode": "steam",
+            "temperatureC": null,
+            "speed": null,
+            "modelVerificationRequired": true
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            },
+            {
+              "ingredientId": "lemon_juice",
+              "grams": 7
+            },
+            {
+              "ingredientId": "garlic",
+              "grams": 3
+            },
+            {
+              "ingredientId": "black_pepper",
+              "grams": 0.5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con aceite y pimienta; agregá el ajo hacia el final y terminá con limón.",
+          "cookingParametersSource": "selectedProteinOption.airFryer"
+        },
+        "serve": "Serví la proteína junto a la guarnición."
+      },
+      "legacyRecipeHints": [
+        "lemon_salmon"
+      ]
+    },
+    {
+      "id": "fixed_shrimp_wok",
+      "title": "Camarones estilo asiático con arroz integral",
+      "baseName": "Arroz integral, morrón y zucchini asados al jengibre",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "shrimp",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "rice_dry",
+          "grams": 70
+        },
+        {
+          "ingredientId": "red_pepper",
+          "grams": 100
+        },
+        {
+          "ingredientId": "zucchini",
+          "grams": 150
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "ginger",
+          "grams": 5
+        },
+        {
+          "ingredientId": "soy_sauce",
+          "grams": 10
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 4
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 35,
+        "scheduleHint": "Empezá el arroz; estimá el tiempo total de Air Fryer (verduras + proteína). Cuando falte ese tiempo para el arroz, empezá las verduras y después la proteína. Si la Air Fryer tiene cestas independientes, podés solapar esos dos pasos según el manual. Sin sartén.",
+        "fixedTasks": [
+          {
+            "id": "rice",
+            "appliance": "stovetop_pot",
+            "label": "Arroz integral",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              25,
+              45
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "rice_dry",
+                "grams": 70
+              }
+            ],
+            "instruction": "Cociná el arroz integral en una olla con la proporción de agua y tiempo del envase; escurrí si corresponde.",
+            "resourceId": "burner_1"
+          },
+          {
+            "id": "roast_vegetables",
+            "appliance": "air_fryer",
+            "label": "Morrón y zucchini asados",
+            "startOffsetMinutes": 12,
+            "durationMinutesRange": [
+              9,
+              14
+            ],
+            "temperatureC": 185,
+            "ingredientUses": [
+              {
+                "ingredientId": "red_pepper",
+                "grams": 100
+              },
+              {
+                "ingredientId": "zucchini",
+                "grams": 150
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              },
+              {
+                "ingredientId": "ginger",
+                "grams": 5
+              },
+              {
+                "ingredientId": "soy_sauce",
+                "grams": 10
+              }
+            ],
+            "instruction": "Cortá el morrón y zucchini, mezclá con aceite y cociná a 185 °C hasta que estén tiernos y dorados. Retiralos a un recipiente limpio y terminá con jengibre rallado y soja. No los dejes en la cesta durante la cocción de proteína cruda.",
+            "resourceId": "air_fryer_basket",
+            "beforeProtein": true,
+            "startWhen": "Al arroz le queda un tiempo aproximado igual a la suma de verduras asadas y proteína elegida, incluido reposo."
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            },
+            {
+              "ingredientId": "garlic",
+              "grams": 4
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con aceite y añadí el ajo hacia el final para que no se queme.",
+          "cookingParametersSource": "selectedProteinOption.airFryer",
+          "dependsOnTaskIds": [
+            "roast_vegetables"
+          ]
+        },
+        "serve": "Mezclá el arroz con los vegetales y serví la proteína encima."
+      },
+      "legacyRecipeHints": [
+        "shrimp_wok"
+      ]
+    },
+    {
+      "id": "fixed_med_pasta",
+      "title": "Pasta integral con pollo y salsa de hongos",
+      "baseName": "Pasta integral, hongos, tomate y albahaca",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "chicken",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "wholewheat_pasta_dry",
+          "grams": 80
+        },
+        {
+          "ingredientId": "mushrooms",
+          "grams": 150
+        },
+        {
+          "ingredientId": "tomato",
+          "grams": 100
+        },
+        {
+          "ingredientId": "onion",
+          "grams": 50
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 3
+        },
+        {
+          "ingredientId": "basil_fresh",
+          "grams": 5
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 19,
+        "scheduleHint": "Poné a cocinar la pasta y la salsa en dos hornallas distintas; iniciá la Air Fryer a tiempo para terminar con ambos. Si solo hay una hornalla, escaloná las ollas.",
+        "fixedTasks": [
+          {
+            "id": "pasta",
+            "appliance": "stovetop_pot",
+            "label": "Pasta integral",
+            "startOffsetMinutes": 0,
+            "durationMinutesRange": [
+              12,
+              20
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "wholewheat_pasta_dry",
+                "grams": 80
+              }
+            ],
+            "instruction": "Poné el agua a hervir y cociná la pasta según el envase, generalmente 8–13 minutos desde el hervor. Escurrí al dente.",
+            "resourceId": "burner_1"
+          },
+          {
+            "id": "sauce",
+            "appliance": "stovetop_pot",
+            "label": "Salsa de hongos y tomate",
+            "startOffsetMinutes": 1,
+            "durationMinutesRange": [
+              12,
+              18
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "mushrooms",
+                "grams": 150
+              },
+              {
+                "ingredientId": "tomato",
+                "grams": 100
+              },
+              {
+                "ingredientId": "onion",
+                "grams": 50
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              },
+              {
+                "ingredientId": "garlic",
+                "grams": 3
+              },
+              {
+                "ingredientId": "basil_fresh",
+                "grams": 5
+              }
+            ],
+            "instruction": "En una olla pequeña en otra hornalla, ablandá la cebolla con aceite y un chorrito de agua. Agregá hongos, tomate y ajo, cociná a fuego medio hasta que estén tiernos y se forme una salsa. Terminá con albahaca.",
+            "resourceId": "burner_2"
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con el aceite. Al terminar, cortala si corresponde y mezclá con la pasta o serví encima.",
+          "cookingParametersSource": "selectedProteinOption.airFryer"
+        },
+        "serve": "Mezclá pasta y salsa y agregá la proteína ya cocida."
+      },
+      "legacyRecipeHints": [
+        "med_pasta"
+      ]
+    },
+    {
+      "id": "fixed_lentil_chicken_salad",
+      "title": "Ensalada de lentejas y pollo",
+      "baseName": "Lentejas, tomate, pepino y morrón",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "chicken",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "lentils_cooked",
+          "grams": 180
+        },
+        {
+          "ingredientId": "tomato",
+          "grams": 110
+        },
+        {
+          "ingredientId": "cucumber",
+          "grams": 90
+        },
+        {
+          "ingredientId": "red_pepper",
+          "grams": 50
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "lemon_juice",
+          "grams": 15
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 3
+        },
+        {
+          "ingredientId": "black_pepper",
+          "grams": 0.5
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 0,
+        "scheduleHint": "Iniciá la Air Fryer inmediatamente después de preparar la proteína. Mientras se cocina, armá la ensalada fresca.",
+        "fixedTasks": [
+          {
+            "id": "salad",
+            "appliance": "none",
+            "label": "Ensalada de lentejas",
+            "startOffsetMinutes": 1,
+            "durationMinutesRange": [
+              5,
+              8
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "lentils_cooked",
+                "grams": 180
+              },
+              {
+                "ingredientId": "tomato",
+                "grams": 110
+              },
+              {
+                "ingredientId": "cucumber",
+                "grams": 90
+              },
+              {
+                "ingredientId": "red_pepper",
+                "grams": 50
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              },
+              {
+                "ingredientId": "lemon_juice",
+                "grams": 15
+              }
+            ],
+            "instruction": "Escurrí y enjuagá lentejas cocidas; lavá y cortá los vegetales. Mezclá con aceite y limón. Conservá en frío y no uses utensilios que hayan tocado la proteína cruda."
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            },
+            {
+              "ingredientId": "garlic",
+              "grams": 3
+            },
+            {
+              "ingredientId": "black_pepper",
+              "grams": 0.5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con aceite y pimienta; sumá el ajo al final.",
+          "cookingParametersSource": "selectedProteinOption.airFryer"
+        },
+        "serve": "Serví la proteína ya cocida sobre la ensalada, templada o fría según preferencia."
+      },
+      "legacyRecipeHints": [
+        "lentil_salad"
+      ]
+    },
+    {
+      "id": "fixed_shrimp_chickpea_salad",
+      "title": "Camarones mediterráneos con garbanzos",
+      "baseName": "Garbanzos, tomate, pepino y rúcula",
+      "description": "Plato de guarnición fija con proteína intercambiable.",
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "defaultProteinOptionId": "shrimp",
+      "allowedProteinOptionIds": [
+        "chicken",
+        "beef",
+        "salmon",
+        "shrimp"
+      ],
+      "fixedIngredients": [
+        {
+          "ingredientId": "chickpeas_cooked",
+          "grams": 180
+        },
+        {
+          "ingredientId": "tomato",
+          "grams": 120
+        },
+        {
+          "ingredientId": "cucumber",
+          "grams": 90
+        },
+        {
+          "ingredientId": "arugula",
+          "grams": 40
+        },
+        {
+          "ingredientId": "olive_oil",
+          "grams": 10
+        },
+        {
+          "ingredientId": "lemon_juice",
+          "grams": 15
+        },
+        {
+          "ingredientId": "garlic",
+          "grams": 4
+        },
+        {
+          "ingredientId": "black_pepper",
+          "grams": 0.5
+        }
+      ],
+      "prepMinutesRange": [
+        5,
+        8
+      ],
+      "workflow": {
+        "type": "single_parallel_plan_with_protein_slot",
+        "timeOrigin": "after_prep",
+        "estimatedFixedSidesReadyMinute": 0,
+        "scheduleHint": "Iniciá la Air Fryer y armá la ensalada mientras se cocina. No enciendas otros equipos.",
+        "fixedTasks": [
+          {
+            "id": "salad",
+            "appliance": "none",
+            "label": "Ensalada de garbanzos",
+            "startOffsetMinutes": 1,
+            "durationMinutesRange": [
+              5,
+              7
+            ],
+            "ingredientUses": [
+              {
+                "ingredientId": "chickpeas_cooked",
+                "grams": 180
+              },
+              {
+                "ingredientId": "tomato",
+                "grams": 120
+              },
+              {
+                "ingredientId": "cucumber",
+                "grams": 90
+              },
+              {
+                "ingredientId": "arugula",
+                "grams": 40
+              },
+              {
+                "ingredientId": "olive_oil",
+                "grams": 5
+              },
+              {
+                "ingredientId": "lemon_juice",
+                "grams": 8
+              }
+            ],
+            "instruction": "Escurrí y enjuagá los garbanzos cocidos; lavá y cortá los vegetales. Mezclá aceite y limón; reservá en frío."
+          }
+        ],
+        "proteinTask": {
+          "id": "protein_air_fryer",
+          "appliance": "air_fryer",
+          "label": "Proteína en Air Fryer",
+          "timing": "finish_with_fixed_sides",
+          "ingredientUses": [
+            {
+              "ingredientId": "olive_oil",
+              "grams": 5
+            },
+            {
+              "ingredientId": "garlic",
+              "grams": 4
+            },
+            {
+              "ingredientId": "lemon_juice",
+              "grams": 7
+            },
+            {
+              "ingredientId": "black_pepper",
+              "grams": 0.5
+            }
+          ],
+          "includeSelectedProtein": true,
+          "instruction": "Pincelá la proteína con aceite y pimienta; incorporá el ajo hacia el final. Terminá con limón.",
+          "cookingParametersSource": "selectedProteinOption.airFryer"
+        },
+        "serve": "Serví la proteína cocida con la ensalada."
+      },
+      "legacyRecipeHints": [
+        "shrimp_chickpea_salad"
+      ]
+    }
+  ]
+}

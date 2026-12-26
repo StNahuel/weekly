@@ -1,11 +1,11 @@
+import { allocateGrams, DEVICE_BY_APPLIANCE, emptyStep, heatOf, LID, middle, STEAM_WATER_GRAMS, steamMachine, toAddition, water } from './cooking';
+import { planMinutes, planSteps } from './plan';
 import type { ResolvedStep } from './resolve';
 import {
   SLOTS,
-  type Addition,
   type Appliance,
   type ComponentMethod,
   type ComponentStep,
-  type Device,
   type Line,
   type MachineSettings,
   type Modular,
@@ -34,21 +34,32 @@ const scaled = (lines: readonly Line[], selection: ModularSelection, servings: n
 // The one ingredient list behind the detail, the steps, nutrition and shopping.
 export function modularLines(recipe: Modular, selection: ModularSelection, servings: number): Line[] {
   const chosen = SLOTS.flatMap((id) => optionOf(recipe, selection, id)?.lines ?? []);
-  return scaled(recipe.methods.length > 0 ? [...chosen, ...recipe.base] : [...recipe.base, ...chosen], selection, servings);
+  return scaled(recipe.category === 'principales' ? [...chosen, ...recipe.base] : [...recipe.base, ...chosen], selection, servings);
 }
 
 const isDefaultSelection = (recipe: Modular, selection: ModularSelection) =>
   recipe.slots.every((s) => optionOf(recipe, selection, s.id)?.id === s.defaultId);
 
+const lowerFirst = (text: string) => text.charAt(0).toLocaleLowerCase('es') + text.slice(1);
+
 export function modularTitle(recipe: Modular, selection: ModularSelection): string {
   const label = (id: SlotId) => optionOf(recipe, selection, id)?.label ?? '';
   const lower = (id: SlotId) => label(id).toLocaleLowerCase('es');
+  if (recipe.sideName) {
+    return isDefaultSelection(recipe, selection) ? recipe.title : `${label('protein')} con ${lowerFirst(recipe.sideName)}`;
+  }
   if (recipe.methods.length === 0) {
     return recipe.base.length === 0 ? label('fruit') : recipe.title.replace(/fruta$/, () => lower('fruit'));
   }
   if (isDefaultSelection(recipe, selection)) return recipe.title;
   return `${label('protein')} con ${lower('carb')}, ${lower('vegetables')}`;
 }
+
+// Saved meals keep every choice by id, so a later change of defaults cannot alter them.
+export const pinSelection = (recipe: Modular, selection: ModularSelection = NO_SELECTION): ModularSelection => ({
+  ...selection,
+  slots: Object.fromEntries(recipe.slots.map((s) => [s.id, optionOf(recipe, selection, s.id)?.id ?? s.defaultId])),
+});
 
 export function selectOption(recipe: Modular, selection: ModularSelection, slotId: SlotId, optionId: string): ModularSelection {
   const next: ModularSelection = { slots: { ...selection.slots, [slotId]: optionId }, grams: {} };
@@ -61,27 +72,7 @@ export function selectOption(recipe: Modular, selection: ModularSelection, slotI
 // Ingredients that go in while cooking; the rest of the seasoning finishes the plate.
 const COOKED_SEASONING = new Set(['garlic', 'ginger', 'black_pepper']);
 
-const DEVICE_BY_APPLIANCE: Readonly<Record<Appliance, Device>> = {
-  air_fryer: 'air_fryer',
-  skillet: 'hornalla',
-  stovetop: 'hornalla',
-  ichef: 'ichef',
-  none: 'sin_coccion',
-};
-
-const STEAM_WATER_GRAMS = 750;
-const LID = 'Tapa sin taza medidora';
-
-// Programs and fixed water follow docs/ICHEF_REFERENCE.md (portal ids 190, 1193, 1178), as the "Con iChef"
-// recipes already do. They are not tested on the user's device, so every step that uses them says so.
-const STEAM_MACHINE: Omit<MachineSettings, 'durationSecondsRange'> = {
-  temperatureCRange: null,
-  speed: { mode: 'numeric', value: 1 },
-  reverseIfSupported: false,
-  steam: true,
-  accessories: ['Vaporera', LID],
-};
-
+// Rice and pasta programs follow docs/ICHEF_REFERENCE.md (portal ids 1193, 1178), like steamMachine.
 type GrainMode = { waterGrams: number; basket: boolean; extra: string; machine: Omit<MachineSettings, 'durationSecondsRange'> };
 
 const GRAIN_MODES: Readonly<Record<string, GrainMode>> = {
@@ -144,16 +135,6 @@ function partsOf(recipe: Modular, selection: ModularSelection, preferred: Modula
   return [...parts.filter((p) => p.appliance !== null), ...parts.filter((p) => p.appliance === null)];
 }
 
-// Splits the plate's single oil allowance in steps of half a gram; the parts always add up to the total.
-export function splitGrams(total: number, count: number): number[] {
-  const upTo = (i: number) => (i === count ? total : Math.round((total * i * 2) / count) / 2);
-  return Array.from({ length: count }, (_, i) => upTo(i + 1) - upTo(i));
-}
-
-const toAddition = (line: Line, place?: Addition['place']): Addition => ({ ...line, optional: false, ...(place ? { place } : {}) });
-
-const water = (grams: number): Addition => ({ ingredientId: 'water', name: 'Agua', grams, optional: false, fixed: true });
-
 function titleOf(option: SlotOption, step: ComponentStep, cooked: boolean): string {
   switch (step.appliance) {
     case 'air_fryer':
@@ -169,21 +150,13 @@ function titleOf(option: SlotOption, step: ComponentStep, cooked: boolean): stri
   }
 }
 
-const emptyStep = (title: string, device: Device, instructions: string): ResolvedStep => ({
-  title,
-  device,
-  instructions,
-  additions: [],
-  safety: [],
-  usesBoneBroth: false,
-});
+const evenShares = (total: number, count: number) => allocateGrams(total, Array.from({ length: count }, () => 1));
 
 const isSteamSetup = (step: ComponentStep) => step.mode === 'steam' && !step.minutesRange;
 
 function machineOf(step: ComponentStep, grain: GrainMode | undefined): MachineSettings {
-  const range = step.minutesRange;
-  const durationSecondsRange = range ? ([range[0] * 60, range[1] * 60] as const) : null;
-  return { ...(grain?.machine ?? STEAM_MACHINE), durationSecondsRange };
+  const steam = steamMachine(step.minutesRange ?? [0, 0]);
+  return grain ? { ...grain.machine, durationSecondsRange: steam.durationSecondsRange } : steam;
 }
 
 function sharedApplianceText(appliance: Appliance, previous: string): string {
@@ -214,7 +187,7 @@ function mainSteps(recipe: Modular, selection: ModularSelection, preferred: Modu
   for (const part of parts) {
     const { option, method, appliance } = part;
     const addAt = method.steps.findIndex((s) => !isSteamSetup(s));
-    const oilShares = recipe.base.map((l) => splitGrams(scaled([l], selection, servings)[0]?.grams ?? 0, oilUsers.length + 1));
+    const oilShares = recipe.base.map((l) => evenShares(scaled([l], selection, servings)[0]?.grams ?? 0, oilUsers.length + 1));
     method.steps.forEach((raw, index) => {
       if (isSteamSetup(raw)) {
         if (steamReady) return;
@@ -257,7 +230,7 @@ function mainSteps(recipe: Modular, selection: ModularSelection, preferred: Modu
         } else {
           if (raw.minutesRange) step.minutesRange = raw.minutesRange;
           if (raw.temperatureC !== undefined) step.temperatureC = raw.temperatureC;
-          const heat = /fuego (medio-alto|medio)/.exec(raw.instruction)?.[1];
+          const heat = heatOf(raw.instruction);
           if (heat) step.heat = heat;
         }
         const previous = lastOn.get(raw.appliance);
@@ -288,14 +261,21 @@ function mainSteps(recipe: Modular, selection: ModularSelection, preferred: Modu
   );
   finish.additions = [
     ...seasoningLines.filter((l) => !COOKED_SEASONING.has(l.ingredientId)),
-    ...scaled(recipe.base, selection, servings).map((l) => ({ ...l, grams: splitGrams(l.grams, oilUsers.length + 1).at(-1) ?? 0 })),
+    ...scaled(recipe.base, selection, servings).map((l) => ({ ...l, grams: evenShares(l.grams, oilUsers.length + 1).at(-1) ?? 0 })),
   ]
     .filter((l) => l.grams > 0)
     .map((l) => toAddition(l));
   return [...steps, finish];
 }
 
+function plannedProtein(recipe: Modular, selection: ModularSelection) {
+  const option = optionOf(recipe, selection, 'protein');
+  if (!option?.airFryer) throw new Error(`${recipe.id} has no air fryer protein`);
+  return { ...option, airFryer: option.airFryer };
+}
+
 export function modularSteps(recipe: Modular, selection: ModularSelection, method: ModularMethodId | null, servings: number): ResolvedStep[] {
+  if (recipe.plan) return planSteps(recipe.plan, plannedProtein(recipe, selection), modularLines(recipe, selection, servings), servings);
   if (method) return mainSteps(recipe, selection, method, servings);
   const step = emptyStep('Preparar', 'sin_coccion', recipe.instruction ?? '');
   step.additions = modularLines(recipe, selection, servings).map((l) => toAddition(l));
@@ -306,11 +286,12 @@ export function modularSteps(recipe: Modular, selection: ModularSelection, metho
 // Middle of each range, one batch after another per appliance; appliances run at the same time only when
 // the plan marks it as parallel.
 export function modularMinutes(recipe: Modular, selection: ModularSelection, method: ModularMethodId | null): number | null {
+  if (recipe.plan) return planMinutes(recipe.plan, plannedProtein(recipe, selection));
   if (!method) return recipe.minutes;
   const busy = new Map<Appliance, number>();
   for (const part of partsOf(recipe, selection, method)) {
     for (const step of part.method.steps) {
-      if (step.minutesRange) busy.set(step.appliance, (busy.get(step.appliance) ?? 0) + (step.minutesRange[0] + step.minutesRange[1]) / 2);
+      if (step.minutesRange) busy.set(step.appliance, (busy.get(step.appliance) ?? 0) + middle(step.minutesRange));
     }
   }
   return Math.round(Math.max(...busy.values()));

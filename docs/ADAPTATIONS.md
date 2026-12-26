@@ -2,7 +2,26 @@
 
 How the recipe data is read, and what the app changes on the way in. `data/recetario.json` ships unchanged.
 
+## Fixed menu
+
+`data/fixed-menu.json` holds the `proteinOptions` and `mainRecipes` of the supplied `fixed_protein_swap_catalog_2027.json`. The rest of that file (ingredient catalog, breakfasts, snacks, fruit, creatine, food safety) is identical to `modular-catalog.json`, so it is not repeated. No ids, grams, times or temperatures changed. Text edits:
+- the seven protein-task instructions no longer say "aplicá los parámetros seleccionados", because the step shows them;
+- shrimp gained the doneness text the modular catalog already had.
+
+What the app does with it:
+- **Ingredients**: `fixedIngredients` + one protein. Seed loading fails if the tasks' `ingredientUses` do not add up to the fixed grams. Edited or scaled grams are shared out in the same proportions.
+- **Title**: the supplied one with the usual protein; otherwise "Proteína con <baseName>".
+- **Schedule** (`plan.ts`), in minutes after the prep, using the middle of each range: the protein starts at `sides ready − protein time − rest`, never before roasted vegetables leave the basket, and at 0 with a cold side. Vegetables with `startWhen` count back from the rice. The total is the middle of the prep range plus the critical path. One basket is assumed, and extra batches are mentioned, not timed.
+- **iChef**: the file leaves speed and temperature open. The steam step uses the manufacturer's portal recipe in `docs/ICHEF_REFERENCE.md` (750 g water, al vapor, vel. 1), says it is untested on this device, and gives steaming over a pot as the fallback.
+- **Previous plates**: the six modular presets are archived under "Anteriores" with their selectors, so saved lists keep resolving. Nothing is remapped to a fixed main and no migration runs. New shopping entries store the chosen ids even when they are the defaults.
+- **Not used**: `mealRules`, `workflowContract` and `estimatedProteinG`.
+
+Fields of `data/*.json` that no schema reads are dropped from the bundle by `slimData` in `vite.config.ts`; the files keep them.
+
 ## Modular catalog
+
+Its breakfasts, snacks, fruit and creatine are current; its mains are archived.
+
 
 `data/modular-catalog.json` is the supplied `modular_meal_catalog_2027.json` with these text edits (no ids, grams, times or macros changed):
 - "Cociná el pasta" → "Cociná la pasta", and the pasta fallback note talks about pasta instead of "el grano seco";
@@ -23,7 +42,7 @@ What the app adds when it reads it:
 
 ## Categories and the "Ligero" filter
 
-The four JSON categories map one to one to the four choices on Elegir (`principales` is shown as "Almuerzo / Cena"). With "Ligero" off, Elegir draws only the modular presets. "Ligero" switches to soup + protein meals (`caldo_con_proteina`, roughly 300–440 kcal) and any plate whose reference kcal is ≤ 450. No main is that light, so in practice Ligero means the 17 soup meals.
+The four JSON categories map one to one to the four choices on Elegir (`principales` is shown as "Almuerzo / Cena"). With "Ligero" off, Elegir draws only the seven fixed mains. "Ligero" switches to soup + protein meals (`caldo_con_proteina`, roughly 300–440 kcal) and any plate whose reference kcal is ≤ 450. No main is that light, so in practice Ligero means the 17 soup meals.
 
 ## Devices
 

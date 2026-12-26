@@ -94,7 +94,9 @@ function EntryRow({ entry }: { entry: ShoppingEntry }) {
       </div>
       {recipe.kind === 'modular' && (
         <details>
-          <summary className="tap flex cursor-pointer items-center text-sm font-semibold text-mint-ink">Cambiar ingredientes</summary>
+          <summary className="tap flex cursor-pointer items-center text-sm font-semibold text-mint-ink">
+            {recipe.plan ? 'Cambiar proteína o gramos' : 'Cambiar ingredientes'}
+          </summary>
           <div className="space-y-3">
             <ModularSlots
               recipe={recipe}

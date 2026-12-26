@@ -42,10 +42,19 @@ export function mergeCatalog(base: Catalog, raw: RawModular): Catalog {
   return catalog;
 }
 
-function verifyText(safety: RawComponent['safety']): string | undefined {
+type Doneness = {
+  internalTemperatureC?: number | undefined;
+  restMinutes?: number | undefined;
+  groundMeatTemperatureC?: number | undefined;
+  doneness?: string | undefined;
+};
+
+export function verifyText(safety: Doneness | undefined): string | undefined {
   if (!safety) return undefined;
   if (safety.internalTemperatureC === undefined) return safety.doneness;
-  return `${String(safety.internalTemperatureC)} °C en el centro${safety.restMinutes ? ` y ${String(safety.restMinutes)} minutos de reposo` : ''}.`;
+  const rest = safety.restMinutes ? ` y ${String(safety.restMinutes)} minutos de reposo` : '';
+  const ground = safety.groundMeatTemperatureC ? ` Carne picada: ${String(safety.groundMeatTemperatureC)} °C.` : '';
+  return `${String(safety.internalTemperatureC)} °C en el centro${rest}.${ground}`;
 }
 
 function methodOf(raw: RawMethod, where: string): ComponentMethod {
@@ -65,8 +74,8 @@ function methodOf(raw: RawMethod, where: string): ComponentMethod {
   return method;
 }
 
-export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: Modular[]; supplement: Supplement } {
-  const line = (l: RawLine, where: string): Line => {
+export function lineReader(catalog: Catalog) {
+  return (l: RawLine, where: string): Line => {
     const item = catalog.get(l.ingredientId);
     if (!item) throw new Error(`Unknown ingredient "${l.ingredientId}" in ${where}`);
     if (l.weightBasis && l.weightBasis !== item.weightBasis) {
@@ -74,6 +83,35 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
     }
     return { ingredientId: l.ingredientId, name: item.name, grams: l.grams };
   };
+}
+
+export type ModularDraft = Omit<Modular, 'kind' | 'baseServings' | 'devices' | 'referenceKcal' | 'searchText'>;
+
+// Fills in what follows from the recipe's own default choices.
+export function finishModular(draft: ModularDraft, catalog: Catalog): Modular {
+  const recipe: Modular = {
+    ...draft,
+    kind: 'modular',
+    baseServings: 1,
+    devices: [],
+    referenceKcal: 0,
+    searchText: searchable(
+      draft.title,
+      ...draft.base.map((l) => l.name),
+      ...draft.slots.flatMap((s) => s.options.filter((o) => o.id === s.defaultId)).flatMap((o) => [o.label, ...o.lines.map((l) => l.name)]),
+    ),
+  };
+  const method = recipe.methods[0]?.id ?? null;
+  return {
+    ...recipe,
+    devices: summarizeDevices(modularSteps(recipe, NO_SELECTION, method, 1)),
+    minutes: modularMinutes(recipe, NO_SELECTION, method),
+    referenceKcal: calculateNutrition(modularLines(recipe, NO_SELECTION, 1), catalog).kcal,
+  };
+}
+
+export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: Modular[]; supplement: Supplement; safetyNotes: string[] } {
+  const line = lineReader(catalog);
 
   const component = (c: RawComponent): SlotOption => {
     const option: SlotOption = {
@@ -111,38 +149,18 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
     return { id, label, defaultId, options };
   };
 
-  type Draft = Pick<Modular, 'id' | 'title' | 'category' | 'isDefault' | 'slots' | 'base' | 'methods' | 'instruction' | 'minutes' | 'notes'>;
-  const finish = (draft: Draft): Modular => {
-    const recipe: Modular = {
-      ...draft,
-      kind: 'modular',
-      archived: false,
-      baseServings: 1,
-      devices: [],
-      referenceKcal: 0,
-      searchText: searchable(
-        draft.title,
-        ...draft.base.map((l) => l.name),
-        ...draft.slots.flatMap((s) => s.options.filter((o) => o.id === s.defaultId)).flatMap((o) => [o.label, ...o.lines.map((l) => l.name)]),
-      ),
-    };
-    const method = recipe.methods[0]?.id ?? null;
-    return {
-      ...recipe,
-      devices: summarizeDevices(modularSteps(recipe, NO_SELECTION, method, 1)),
-      minutes: modularMinutes(recipe, NO_SELECTION, method),
-      referenceKcal: calculateNutrition(modularLines(recipe, NO_SELECTION, 1), catalog).kcal,
-    };
-  };
+  const finish = (draft: ModularDraft) => finishModular(draft, catalog);
 
   const methods = MODULAR_METHODS.map((id) => ({ id, label: raw.methods.find((m) => m.id === id)?.label ?? id }));
-  const [defaultMain] = raw.mainPresets;
+  const notes = raw.foodSafety.general.filter((note) => !note.startsWith('No inventes'));
   const mains = raw.mainPresets.map((p) =>
     finish({
       id: p.id,
       title: p.label,
       category: 'principales',
-      isDefault: p === defaultMain,
+      // Replaced by the fixed menu; kept for the plates already saved in a shopping list.
+      archived: true,
+      isDefault: false,
       slots: [
         slot('protein', 'Proteína', p.slots.protein, p.id),
         slot('carb', 'Guarnición', p.slots.carb, p.id),
@@ -153,7 +171,7 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
       methods,
       instruction: null,
       minutes: null,
-      notes: raw.foodSafety.general.filter((note) => !note.startsWith('No inventes')),
+      notes,
     }),
   );
 
@@ -162,6 +180,7 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
       id: p.id,
       title: p.label,
       category,
+      archived: false,
       isDefault: p.default === true,
       slots: p.fruitSlot ? [slot('fruit', 'Fruta', p.fruitSlot.defaultId, p.id, p.fruitSlot.allowedIds)] : [],
       base: p.ingredients.map((l) => line(l, p.id)),
@@ -175,6 +194,7 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
     id: 'snack_fruit',
     title: 'Fruta',
     category: 'meriendas',
+    archived: false,
     isDefault: false,
     slots: [slot('fruit', 'Fruta', components.fruitOptions[0]?.id ?? '', 'snack_fruit')],
     base: [],
@@ -189,6 +209,7 @@ export function normalizeModular(raw: RawModular, catalog: Catalog): { recipes: 
   if (!rawSupplement || !dose) throw new Error('The modular catalog has no daily supplement');
   return {
     recipes: [...raw.breakfastPresets.map(simple('desayunos')), ...mains, ...raw.snackPresets.map(simple('meriendas')), fruitOnly],
+    safetyNotes: notes,
     supplement: {
       ingredientId: line(dose, rawSupplement.id).ingredientId,
       label: rawSupplement.label,
