@@ -14,12 +14,15 @@ import {
   sharedMainIngredients,
   snackPresets,
 } from '../../data/modular-catalog.json';
+import { mainRecipes, proteinOptions, schemaVersion as fixedVersion } from '../../data/fixed-menu.json';
 import { categories, ingredientCatalog, schemaVersion } from '../../data/recetario.json';
+import { rawFixedMenuSchema } from '../domain/recipes/fixedMenu.schema';
 import { rawModularSchema } from '../domain/recipes/modular.schema';
 import { applyStepFixes, normalizeRecetario } from '../domain/recipes/normalize';
+import { normalizeFixedMenu } from '../domain/recipes/normalizeFixedMenu';
 import { mergeCatalog, normalizeModular } from '../domain/recipes/normalizeModular';
 import { rawRecetarioSchema, rawStepFixesSchema, rawVariantsSchema } from '../domain/recipes/raw.schema';
-import type { Recipe, Soup } from '../domain/recipes/types';
+import { CATEGORIES, type Recipe, type Soup } from '../domain/recipes/types';
 
 function parseWith<S extends z.ZodType>(name: string, schema: S, value: unknown): z.infer<S> {
   const result = schema.safeParse(value);
@@ -48,8 +51,15 @@ function parse() {
   });
   const catalog = mergeCatalog(base.catalog, overlay);
   const modular = normalizeModular(overlay, catalog);
-  const recipes: Recipe[] = [...modular.recipes, ...base.recipes];
-  if (new Set(recipes.map((r) => r.id)).size !== recipes.length) throw new Error('modular-catalog.json repeats a recipe id of the book');
+  const fixed = normalizeFixedMenu(
+    parseWith('fixed-menu.json', rawFixedMenuSchema, { schemaVersion: fixedVersion, proteinOptions, mainRecipes }),
+    catalog,
+    modular.safetyNotes,
+  );
+  const recipes: Recipe[] = [...fixed, ...modular.recipes, ...base.recipes].sort(
+    (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category),
+  );
+  if (new Set(recipes.map((r) => r.id)).size !== recipes.length) throw new Error('Two recipes share an id');
   return { catalog, recipes, supplement: modular.supplement };
 }
 

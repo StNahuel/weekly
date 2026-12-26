@@ -2,7 +2,7 @@ import { CARD } from '../../app/ui';
 import type { Section } from '../../domain/recipes/resolve';
 import { DEVICE_ICONS, DEVICE_LABELS, DEVICE_TINTS } from '../shared/labels';
 
-type Row = { key: string; title: string; device: Section['steps'][number]['device']; parallel: boolean; groupStart: boolean };
+type Row = { key: string; title: string; device: Section['steps'][number]['device']; parallel: boolean; groupStart: boolean; minute: number | null };
 
 function rowsOf(sections: readonly Section[]): Row[] {
   return sections.flatMap((section, s) =>
@@ -18,6 +18,7 @@ function rowsOf(sections: readonly Section[]): Row[] {
         device: step.device,
         parallel,
         groupStart: parallel && previous?.parallelGroup !== group,
+        minute: step.startMinute ?? null,
       };
     }),
   );
@@ -47,12 +48,16 @@ export function StepOverview({ sections, parallelSections }: { sections: readonl
                 >
                   <Icon aria-label={DEVICE_LABELS[row.device]} size={16} />
                 </span>
-                <span>{row.title}</span>
+                <span className="min-w-0 flex-1">{row.title}</span>
+                {row.minute !== null && <span className="shrink-0 text-sm text-muted tabular-nums">{`min ${String(row.minute)}`}</span>}
               </div>
             </li>
           );
         })}
       </ol>
+      {rows.some((row) => row.minute !== null) && (
+        <p className="text-sm text-muted">Minutos aproximados desde que terminás la preparación previa. Guiate por la cocción real.</p>
+      )}
     </section>
   );
 }

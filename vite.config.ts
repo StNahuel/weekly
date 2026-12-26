@@ -1,11 +1,42 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+// Bookkeeping fields of data/*.json that no schema reads: they stay in the files and out of the bundle.
+const UNREAD_FIELDS = new Set([
+  'nutritionEstimateIncludingOneSoupPortion',
+  'carbsG',
+  'fatG',
+  'proteinG',
+  'referenceFromPriorCatalog',
+  'legacyId',
+  'legacyDinnerIds',
+  'estimateMethod',
+  'estimateQuality',
+  'nutritionSource',
+  'batchOption',
+  'fromPriorReview',
+  'allergens',
+  'legacyRecipeHints',
+]);
+
+const slimData = (): Plugin => ({
+  name: 'slim-data',
+  enforce: 'pre',
+  transform: {
+    filter: { id: /[\\/]data[\\/][^\\/]+\.json$/ },
+    handler: (code) => ({
+      code: JSON.stringify(JSON.parse(code, (key, value: unknown) => (UNREAD_FIELDS.has(key) ? undefined : value))),
+      map: null,
+    }),
+  },
+});
 
 export default defineConfig({
   base: './',
   plugins: [
+    slimData(),
     react(),
     tailwindcss(),
     VitePWA({

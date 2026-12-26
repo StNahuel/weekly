@@ -2,6 +2,7 @@ import { Check, Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BTN_PRIMARY } from '../../app/ui';
 import { addShoppingEntry } from '../../db/repo';
+import { pinSelection } from '../../domain/recipes/modular';
 import type { ShoppingEntry } from '../../domain/recipes/shopping';
 import { filterRecipes, type RecipeFilter } from '../../domain/recipes/search';
 import { recipes } from '../../seed';
@@ -73,9 +74,11 @@ export function RecipePicker({ entries, onClose }: { entries: readonly ShoppingE
             renderRow={(recipe) => {
               const count = entries.filter((e) => e.recipeId === recipe.id && (e.soupOnly === true) === soupOnly).length;
               const entry =
-                recipe.kind !== 'soupMeal'
-                  ? { recipeId: recipe.id, servings: 1 }
-                  : soupOnly
+                recipe.kind === 'modular'
+                  ? { recipeId: recipe.id, servings: 1, selection: pinSelection(recipe) }
+                  : recipe.kind === 'plate'
+                    ? { recipeId: recipe.id, servings: 1 }
+                    : soupOnly
                     ? { recipeId: recipe.id, servings: 1, soupOnly: true }
                     : { recipeId: recipe.id, servings: 1, proteinId: recipe.defaultProteinId };
               return (

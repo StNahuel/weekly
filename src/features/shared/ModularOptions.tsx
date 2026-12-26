@@ -9,14 +9,14 @@ type ModularOptionsProps = {
   onChange: (selection: ModularSelection) => void;
 };
 
-// The other slots have labels too long for half a phone screen.
+// Only these two fit side by side on a phone; a slot on its own takes the full width.
 const HALF_WIDTH: ReadonlySet<SlotId> = new Set(['protein', 'carb']);
 
 export function ModularSlots({ recipe, selection, onChange }: ModularOptionsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
       {recipe.slots.map((slot) => (
-        <label key={slot.id} className={`flex min-w-0 flex-col gap-1 text-sm font-semibold ${HALF_WIDTH.has(slot.id) ? '' : 'col-span-2'}`}>
+        <label key={slot.id} className={`flex min-w-0 flex-col gap-1 text-sm font-semibold ${recipe.slots.length > 1 && HALF_WIDTH.has(slot.id) ? '' : 'col-span-2'}`}>
           {slot.label}
           <select
             value={optionOf(recipe, selection, slot.id)?.id}

@@ -6,6 +6,7 @@ import { Loading } from '../../app/states/Loading';
 import { BTN_PRIMARY, BTN_SECONDARY, CALLOUT, CARD, LINK } from '../../app/ui';
 import { addShoppingEntry } from '../../db/repo';
 import { servingsLabel } from '../../domain/format';
+import { pinSelection } from '../../domain/recipes/modular';
 import type { ResolvedRecipe } from '../../domain/recipes/resolve';
 import { DeviceChips } from '../shared/DeviceChips';
 import { IngredientList } from '../shared/IngredientList';
@@ -98,7 +99,7 @@ export default function RecipeDetail() {
       : resolved.method === 'soup'
         ? { ...base, soupOnly: true }
         : recipe.kind === 'modular'
-          ? { ...base, selection }
+          ? { ...base, selection: pinSelection(recipe, selection) }
           : base;
     await addShoppingEntry(entry);
     setAdded(true);

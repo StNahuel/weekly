@@ -13,6 +13,7 @@ const speedFormat = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 })
 const PLACE_LABELS: Readonly<Record<AdditionPlace, string>> = {
   canasta: 'en la canasta de cocción',
   vaporera: 'en la vaporera',
+  final: 'al final',
 };
 
 function speedText({ speed }: MachineSettings): string {
@@ -144,8 +145,8 @@ type StepCardProps = {
 
 export function StepCard({ step, section, position, total, hint, done, onToggleDone, safetyOpen }: StepCardProps) {
   const headingId = useId();
-  // Food in the steamer sits above the jar, so it does not count toward the jar's MAX.
-  const stepGrams = step.additions.reduce((sum, a) => (a.place === 'vaporera' ? sum : sum + a.grams), 0);
+  // Food in the steamer sits above the jar and finishers go on the plate: neither counts toward the jar's MAX.
+  const stepGrams = step.additions.reduce((sum, a) => (a.place === 'vaporera' || a.place === 'final' ? sum : sum + a.grams), 0);
   return (
     <article aria-labelledby={headingId} className={`space-y-4 ${CARD}`}>
       <header className="flex items-center gap-4">

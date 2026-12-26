@@ -63,9 +63,11 @@ function CardBody({ pick }: { pick: Pick }) {
   const tint = CATEGORY_TINTS[recipe.category];
   const subtype =
     recipe.kind === 'modular'
-      ? recipe.slots.length > 0
-        ? 'Personalizable'
-        : null
+      ? recipe.plan
+        ? 'Proteína a elección'
+        : recipe.slots.length > 0
+          ? 'Fruta a elección'
+          : null
       : recipe.kind === 'plate'
         ? subtypeLabel(recipe.subtype)
         : subtypeLabel('caldo_con_proteina');
@@ -174,7 +176,7 @@ export default function ElegirPage() {
             Ligero
           </button>
           <span className="text-sm text-muted">
-            {choice.light ? 'Sopas con proteína y platos livianos' : 'Platos para armar a tu gusto'}
+            {choice.light ? 'Sopas con proteína y platos livianos' : 'Platos fijos: cambiás solo la proteína'}
           </span>
         </div>
       )}

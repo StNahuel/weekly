@@ -37,7 +37,8 @@ export type CatalogItem = {
 
 export type Catalog = ReadonlyMap<string, CatalogItem>;
 
-export type AdditionPlace = 'canasta' | 'vaporera';
+// "final": goes in once the food of the step is cooked.
+export type AdditionPlace = 'canasta' | 'vaporera' | 'final';
 
 export type Addition = {
   ingredientId: string;
@@ -69,6 +70,9 @@ export type Step = {
   heat?: string;
   verify?: string;
   parallelGroup?: string;
+  // Fixed menu only: estimated minute after the prep, and the cue that really decides when to start.
+  startMinute?: number;
+  startWhen?: string;
   machine?: MachineSettings;
   safety: string[];
   boneAlternative?: { replaces: string[]; additions: Addition[] };
@@ -82,7 +86,7 @@ type RecipeBase = {
   devices: Device[];
   notes: string[];
   searchText: string;
-  // Replaced by the modular catalog: hidden from the default lists, still resolvable everywhere.
+  // Replaced by a newer catalog: hidden from the default lists, still resolvable everywhere.
   archived: boolean;
 };
 
@@ -167,19 +171,56 @@ export type SlotOption = {
   methods?: Readonly<Record<ModularMethodId, ComponentMethod>>;
   verify?: string;
   instruction?: string;
+  // How a protein of the fixed menu is cooked.
+  airFryer?: AirFryerProtein;
+};
+
+export type AirFryerProtein = {
+  temperatureC: number;
+  minutesRange: readonly [number, number];
+  restMinutes: number;
+  instruction: string;
+};
+
+// Grams per ingredient id. They distribute the plate's fixed ingredients and are never added to them.
+export type Uses = ReadonlyMap<string, number>;
+
+export type PlanTask = {
+  label: string;
+  appliance: Appliance;
+  startMinute: number;
+  // Starts counting back from the moment the slow side is ready instead of at startMinute.
+  startsFromTheEnd: boolean;
+  minutesRange: readonly [number, number];
+  temperatureC?: number;
+  uses: Uses;
+  instruction: string;
+};
+
+export type Plan = {
+  prepMinutesRange: readonly [number, number];
+  sidesReadyMinute: number;
+  tasks: PlanTask[];
+  protein: { uses: Uses; instruction: string };
+  serve: string;
 };
 
 export type Slot = { id: SlotId; label: string; defaultId: string; options: SlotOption[] };
 
-// A plate, breakfast or snack put together from independent slots; the preset only sets the defaults.
+// A base with interchangeable slots: a fixed main (protein), a breakfast or snack (fruit), or an archived
+// modular plate (four slots).
 export type Modular = RecipeBase & {
   kind: 'modular';
   isDefault: boolean;
   slots: Slot[];
-  // Ingredients outside the slots: the plate's single olive oil, or the yogurt and whey of a breakfast.
+  // Ingredients outside the slots: all but the protein of a fixed main, the archived plate's single olive oil,
+  // or the yogurt and whey of a breakfast.
   base: Line[];
-  // Empty when nothing is cooked.
+  // Only archived modular plates offer methods.
   methods: { id: ModularMethodId; label: string }[];
+  // Fixed mains only: the cooking plan, and the side's description for the title after a protein swap.
+  plan?: Plan;
+  sideName?: string;
   instruction: string | null;
   minutes: number | null;
   referenceKcal: number;

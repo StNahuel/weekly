@@ -24,6 +24,7 @@ const sameGroup = (a: FlatStep | undefined, b: FlatStep) =>
   b.step.parallelGroup !== undefined && a?.section === b.section && a.step.parallelGroup === b.step.parallelGroup;
 
 function hintFor(current: FlatStep, flat: readonly FlatStep[], position: number): string | null {
+  if (current.step.startWhen) return current.step.startWhen;
   if (current.section.kind === 'protein' && current.indexInSection === 0) return 'Podés hacerla mientras se cocina la sopa.';
   const previous = flat[position - 1];
   const next = flat[position + 1];
