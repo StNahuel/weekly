@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Empty } from '../../app/states/Empty';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, SEGMENTS, TOGGLE } from '../../app/ui';
 import { formatGrams } from '../../domain/format';
-import { candidates, pickProtein, pickRecipe } from '../../domain/recipes/random';
+import { candidates, defaultRecipe, pickProtein, pickRecipe } from '../../domain/recipes/random';
 import { displayTitle, resolveRecipe } from '../../domain/recipes/resolve';
 import { CATEGORIES, type Category, type Recipe } from '../../domain/recipes/types';
 import { catalog, recipes } from '../../seed';
@@ -41,8 +41,10 @@ function saveChoice(choice: Choice) {
   }
 }
 
+// The usual plate or breakfast comes first; "Otra" moves on to the rest.
 function draw(choice: Choice, recent: readonly string[]): Pick | null {
-  const recipe = pickRecipe(candidates(recipes, choice.category, choice.light), recent);
+  const pool = candidates(recipes, choice.category, choice.light);
+  const recipe = (recent.length === 0 ? defaultRecipe(pool) : null) ?? pickRecipe(pool, recent);
   if (!recipe) return null;
   return { recipe, proteinId: recipe.kind === 'soupMeal' ? (pickProtein(recipe.proteins)?.id ?? null) : null };
 }
@@ -59,8 +61,15 @@ function CardBody({ pick }: { pick: Pick }) {
     [recipe, pick.proteinId],
   );
   const tint = CATEGORY_TINTS[recipe.category];
-  const subtype = recipe.kind === 'plate' ? subtypeLabel(recipe.subtype) : subtypeLabel('caldo_con_proteina');
-  const lines = recipe.kind === 'plate' ? resolved.totals.filter((l) => l.ingredientId !== 'water' && l.ingredientId !== 'ice') : resolved.otherLines;
+  const subtype =
+    recipe.kind === 'modular'
+      ? recipe.slots.length > 0
+        ? 'Personalizable'
+        : null
+      : recipe.kind === 'plate'
+        ? subtypeLabel(recipe.subtype)
+        : subtypeLabel('caldo_con_proteina');
+  const lines = recipe.kind !== 'soupMeal' ? resolved.totals.filter((l) => l.ingredientId !== 'water' && l.ingredientId !== 'ice') : resolved.otherLines;
   const hidden = lines.length - PREVIEW_LINES;
 
   return (
@@ -71,11 +80,13 @@ function CardBody({ pick }: { pick: Pick }) {
           {[subtype, resolved.method === 'ichef' ? 'Con iChef' : null].filter(Boolean).join(' · ')}
         </span>
       </header>
-      <h2 className="mt-4 text-2xl leading-tight font-semibold">{displayTitle(recipe, resolved.protein)}</h2>
-      <p className="mt-2 inline-flex items-center gap-1.5 text-muted">
-        <Timer aria-hidden="true" size={18} />
-        {`≈ ${String(resolved.minutes)} min`}
-      </p>
+      <h2 className="mt-4 text-2xl leading-tight font-semibold">{resolved.title}</h2>
+      {resolved.minutes !== null && (
+        <p className="mt-2 inline-flex items-center gap-1.5 text-muted">
+          <Timer aria-hidden="true" size={18} />
+          {`≈ ${String(resolved.minutes)} min`}
+        </p>
+      )}
       <div className="mt-2">
         <DeviceChips devices={resolved.devices} />
       </div>
@@ -163,7 +174,7 @@ export default function ElegirPage() {
             Ligero
           </button>
           <span className="text-sm text-muted">
-            {choice.light ? 'Sopas con proteína y platos livianos' : 'Todos los almuerzos y cenas'}
+            {choice.light ? 'Sopas con proteína y platos livianos' : 'Platos para armar a tu gusto'}
           </span>
         </div>
       )}

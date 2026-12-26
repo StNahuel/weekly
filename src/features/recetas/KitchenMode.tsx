@@ -8,7 +8,7 @@ import { servingsLabel } from '../../domain/format';
 import type { ResolvedStep, Section } from '../../domain/recipes/resolve';
 import { MACHINE_NOTICE } from './copy';
 import { StepCard } from './StepCard';
-import { recipeSearch, useRecipeView } from './useRecipeView';
+import { useRecipeView } from './useRecipeView';
 
 const navButton =
   'tap inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-4 text-lg font-semibold transition-colors duration-150 disabled:opacity-40';
@@ -28,7 +28,7 @@ function hintFor(current: FlatStep, flat: readonly FlatStep[], position: number)
   const previous = flat[position - 1];
   const next = flat[position + 1];
   if (sameGroup(previous, current)) {
-    return previous?.step.device === current.step.device ? 'Sigue en paralelo con lo anterior' : 'Mientras tanto, en paralelo';
+    return previous?.step.device === current.step.device ? 'Sigue en paralelo con lo que está en marcha' : 'Mientras tanto, en paralelo';
   }
   // A long job that starts a parallel group: don't wait for it, move on.
   if (next && sameGroup(current, next)) return 'Programala y seguí con el paso siguiente mientras tanto';
@@ -38,7 +38,7 @@ function hintFor(current: FlatStep, flat: readonly FlatStep[], position: number)
 export default function KitchenMode() {
   const { recipeId = '' } = useParams();
   const navigate = useNavigate();
-  const { recipe, resolved } = useRecipeView(recipeId);
+  const { recipe, resolved, search } = useRecipeView(recipeId);
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState<ReadonlySet<number>>(() => new Set());
 
@@ -59,7 +59,7 @@ export default function KitchenMode() {
   const position = Math.min(index, total - 1);
   const current = flat[position];
   if (!current) return <Empty title="Esta receta no tiene pasos." />;
-  const recipeUrl = `/recetas/${recipe.id}${recipeSearch(resolved.servings, resolved.protein?.id, resolved.method)}`;
+  const recipeUrl = `/recetas/${recipe.id}${search}`;
   const firstHotBlend = flat.findIndex((f) => f.step.machine?.speed.mode === 'gradual');
   const usesIchef = flat.some((f) => f.step.device === 'ichef');
   const last = position === total - 1;

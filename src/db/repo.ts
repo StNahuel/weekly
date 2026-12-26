@@ -75,10 +75,14 @@ export function toggleChecked(ingredientId: string): Promise<void> {
   }));
 }
 
+export function setSupplementDays(days: number): Promise<void> {
+  return updateShopping(() => ({ supplementDays: days }));
+}
+
 export function clearChecked(): Promise<void> {
   return updateShopping(() => ({ checked: [] }));
 }
 
 export function clearShopping(): Promise<void> {
-  return updateShopping(() => ({ entries: [], checked: [] }));
+  return updateShopping(() => ({ entries: [], checked: [], supplementDays: 0 }));
 }

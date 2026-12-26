@@ -8,6 +8,7 @@ import {
   clearChecked,
   clearShopping,
   removeShoppingEntry,
+  setSupplementDays,
   soupPrefsOf,
   toggleChecked,
   updateShoppingEntry,
@@ -15,10 +16,12 @@ import {
   useSoupPrefRecords,
 } from '../../db/repo';
 import { formatGrams, servingsLabel } from '../../domain/format';
+import { modularTitle, NO_SELECTION } from '../../domain/recipes/modular';
 import { displayTitle, proteinOf } from '../../domain/recipes/resolve';
-import { buildShoppingList, type ShoppingEntry } from '../../domain/recipes/shopping';
-import { catalog, recipeById } from '../../seed';
+import { buildShoppingList, MAX_SUPPLEMENT_DAYS, type ShoppingEntry } from '../../domain/recipes/shopping';
+import { catalog, recipeById, supplement } from '../../seed';
 import { recipeSearch } from '../recetas/useRecipeView';
+import { ModularGrams, ModularSlots } from '../shared/ModularOptions';
 import { RecipePicker } from './RecipePicker';
 
 const MAX_SERVINGS = 12;
@@ -31,12 +34,13 @@ function EntryRow({ entry }: { entry: ShoppingEntry }) {
   if (!recipe) return null;
   const protein = recipe.kind === 'soupMeal' && !entry.soupOnly ? proteinOf(recipe, entry.proteinId) : null;
   const method = entry.soupOnly ? 'soup' : undefined;
-  const title = displayTitle(recipe, protein, method);
+  const selection = entry.selection ?? NO_SELECTION;
+  const title = recipe.kind === 'modular' ? modularTitle(recipe, selection) : displayTitle(recipe, protein, method);
 
   return (
     <li className="space-y-2 rounded-2xl border border-border bg-bg p-3">
       <div className="flex items-start justify-between gap-2">
-        <Link to={`/recetas/${recipe.id}${recipeSearch(Math.min(entry.servings, 4), protein?.id, method)}`} className="font-semibold underline-offset-4 hover:underline">
+        <Link to={`/recetas/${recipe.id}${recipeSearch(Math.min(entry.servings, 4), protein?.id, method, selection)}`} className="font-semibold underline-offset-4 hover:underline">
           {title}
         </Link>
         <button
@@ -71,13 +75,13 @@ function EntryRow({ entry }: { entry: ShoppingEntry }) {
           </button>
         </div>
         {recipe.kind === 'soupMeal' && protein && (
-          <label htmlFor={selectId} className="inline-flex items-center gap-2 text-sm">
+          <label htmlFor={selectId} className="inline-flex max-w-full items-center gap-2 text-sm">
             <span className="text-muted">Proteína</span>
             <select
               id={selectId}
               value={protein.id}
               onChange={(event) => void updateShoppingEntry(entry.key, { proteinId: event.target.value })}
-              className={FIELD}
+              className={`${FIELD} min-w-0`}
             >
               {recipe.proteins.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -88,7 +92,57 @@ function EntryRow({ entry }: { entry: ShoppingEntry }) {
           </label>
         )}
       </div>
+      {recipe.kind === 'modular' && (
+        <details>
+          <summary className="tap flex cursor-pointer items-center text-sm font-semibold text-mint-ink">Cambiar ingredientes</summary>
+          <div className="space-y-3">
+            <ModularSlots
+              recipe={recipe}
+              selection={selection}
+              onChange={(next) => void updateShoppingEntry(entry.key, { selection: next })}
+            />
+            <ModularGrams
+              recipe={recipe}
+              selection={selection}
+              onChange={(next) => void updateShoppingEntry(entry.key, { selection: next })}
+            />
+          </div>
+        </details>
+      )}
     </li>
+  );
+}
+
+function SupplementRow({ days }: { days: number }) {
+  const [min, max] = supplement.doseRangeG;
+  return (
+    <div className="space-y-2 rounded-2xl border border-border bg-bg p-3">
+      <p className="font-semibold">{`${supplement.label} (opcional)`}</p>
+      <div role="group" aria-label="Días de creatina" className="inline-flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Un día menos"
+          disabled={days <= 0}
+          onClick={() => void setSupplementDays(days - 1)}
+          className={STEPPER}
+        >
+          <Minus aria-hidden="true" size={18} />
+        </button>
+        <span className="min-w-24 text-center font-semibold tabular-nums">{days === 1 ? '1 día' : `${String(days)} días`}</span>
+        <button
+          type="button"
+          aria-label="Un día más"
+          disabled={days >= MAX_SUPPLEMENT_DAYS}
+          onClick={() => void setSupplementDays(days + 1)}
+          className={STEPPER}
+        >
+          <Plus aria-hidden="true" size={18} />
+        </button>
+      </div>
+      <p className="text-sm text-muted">
+        {`${formatGrams(supplement.gramsPerDay)} una sola vez por día, no por comida. Usá la dosis acordada con tu nutricionista (${String(min)}–${String(max)} g).`}
+      </p>
+    </div>
   );
 }
 
@@ -100,7 +154,10 @@ export default function ComprasPage() {
 
   const list = useMemo(() => {
     if (!shopping || !prefRecords) return null;
-    return buildShoppingList(shopping.entries, recipeById, (soup) => soupPrefsOf(soup, prefRecords.get(soup.id)), catalog);
+    return buildShoppingList(shopping.entries, recipeById, (soup) => soupPrefsOf(soup, prefRecords.get(soup.id)), catalog, {
+      supplement,
+      days: shopping.supplementDays ?? 0,
+    });
   }, [shopping, prefRecords]);
 
   if (!shopping || !list) return <Loading />;
@@ -132,6 +189,7 @@ export default function ComprasPage() {
           <Plus aria-hidden="true" size={20} />
           Agregar comidas
         </button>
+        <SupplementRow days={shopping.supplementDays ?? 0} />
       </section>
 
       {itemCount === 0 ? (
@@ -180,7 +238,7 @@ export default function ComprasPage() {
               </ul>
             </div>
           ))}
-          <p className="text-sm text-muted">El agua y el hielo no se listan. Los pesos son crudos o secos, como en cada receta.</p>
+          <p className="text-sm text-muted">El agua y el hielo no se listan. Los pesos son crudos, secos o escurridos, como en cada receta, y sin contar cáscaras: comprá un poco más de fruta y verdura.</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => void clearChecked()} disabled={checked.size === 0} className={BTN_SECONDARY}>
               <RotateCcw aria-hidden="true" size={18} />

@@ -79,6 +79,11 @@ function Controls({ step }: { step: ResolvedStep }) {
         {`${step.minutes} min`}
       </Chip>
     ),
+    step.minutesRange && (
+      <Chip key="range" icon={<Timer aria-hidden="true" size={20} />} tint={TINTS.sky}>
+        {`${step.minutesRange.join('–')} min`}
+      </Chip>
+    ),
     step.temperatureC !== undefined && (
       <Chip key="temp" icon={<Thermometer aria-hidden="true" size={20} />} tint={TINTS.peach}>
         {`${step.temperatureC} °C`}

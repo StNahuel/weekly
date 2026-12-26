@@ -1,18 +1,20 @@
 import type { RawCatalogItem, RawPlate, RawRecetario, RawSoupMeal, RawStep, RawStepFixes, RawVariants } from './raw.schema';
-import type {
-  Addition,
-  AdditionPlace,
-  Catalog,
-  CatalogItem,
-  Category,
-  Device,
-  Plate,
-  PlateMethod,
-  ProteinOption,
-  Recipe,
-  ShopSection,
-  SoupMeal,
-  Step,
+import {
+  WEIGHT_BASES,
+  type Addition,
+  type AdditionPlace,
+  type Catalog,
+  type CatalogItem,
+  type Category,
+  type Device,
+  type Plate,
+  type PlateMethod,
+  type ProteinOption,
+  type Recipe,
+  type ShopSection,
+  type SoupMeal,
+  type Step,
+  type WeightBasis,
 } from './types';
 
 // The JSON uses many device names; the app shows four.
@@ -111,6 +113,21 @@ function deviceOf(raw: string, where: string): Device {
   return device;
 }
 
+// recetario.json leaves many bases as free text ("crudo o como indica el nombre"); those stay unset
+// here and the modular catalog fills in the ones it uses.
+function basisOf(raw: string | undefined): WeightBasis | undefined {
+  if (raw === 'edible_raw') return 'raw';
+  if (raw === 'cooked') return 'cooked_drained';
+  return WEIGHT_BASES.find((b) => b === raw);
+}
+
+export function catalogItemOf(item: RawCatalogItem): CatalogItem {
+  const entry: CatalogItem = { id: item.id, name: item.name, section: sectionOf(item), macrosPer100g: item.macrosPer100g };
+  const basis = basisOf(item.weightBasis);
+  if (basis) entry.weightBasis = basis;
+  return entry;
+}
+
 function sectionOf(item: RawCatalogItem): ShopSection | null {
   if (Object.hasOwn(SECTION_BY_ID, item.id)) return SECTION_BY_ID[item.id] ?? null;
   if (Object.hasOwn(SECTION_BY_RAW, item.category)) return SECTION_BY_RAW[item.category] ?? null;
@@ -167,7 +184,7 @@ function makeStepNormalizer(catalog: Catalog) {
   };
 }
 
-const searchable = (...parts: string[]) =>
+export const searchable = (...parts: string[]) =>
   parts
     .join(' ')
     .normalize('NFD')
@@ -179,6 +196,9 @@ export function normalizeSearch(text: string): string {
 }
 
 export type NormalizedRecetario = { catalog: Catalog; recipes: Recipe[] };
+
+// The modular catalog replaces these; juices and soup meals stay in the active list.
+const ARCHIVED_CATEGORIES: ReadonlySet<Category> = new Set(['desayunos', 'principales', 'meriendas']);
 
 // Water and ice are never bought and carry no macros, so a variant may weigh different amounts.
 const FREE_INGREDIENTS = new Set(['water', 'ice']);
@@ -226,9 +246,7 @@ export function normalizeRecetario(raw: RawRecetario, rawVariants: RawVariants):
   const catalog = new Map<string, CatalogItem>();
   for (const item of raw.ingredientCatalog) {
     if (catalog.has(item.id)) throw new Error(`Duplicate ingredient id "${item.id}"`);
-    const entry: CatalogItem = { id: item.id, name: item.name, section: sectionOf(item), macrosPer100g: item.macrosPer100g };
-    if (item.weightBasis !== undefined) entry.weightBasis = item.weightBasis;
-    catalog.set(item.id, entry);
+    catalog.set(item.id, catalogItemOf(item));
   }
   const step = makeStepNormalizer(catalog);
   const variantById = new Map(rawVariants.variants.map((v) => [v.recipeId, v]));
@@ -257,6 +275,7 @@ export function normalizeRecetario(raw: RawRecetario, rawVariants: RawVariants):
       steps,
       methods,
       referenceKcal: r.nutrition.kcal,
+      archived: ARCHIVED_CATEGORIES.has(category),
       searchText: searchable(r.title, ...r.ingredients.map((i) => catalog.get(i.id)?.name ?? i.name)),
     };
   };
@@ -279,6 +298,7 @@ export function normalizeRecetario(raw: RawRecetario, rawVariants: RawVariants):
       id: r.id,
       title: soupRaw.title,
       category: 'principales',
+      archived: false,
       baseServings: r.servings,
       devices: summarizeDevices([...soupSteps, ...proteins.flatMap((p) => p.steps)]),
       notes: notesOf(r.notes),

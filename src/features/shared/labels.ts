@@ -1,5 +1,5 @@
 import { ChefHat, Fan, Flame, Hand, type LucideIcon } from 'lucide-react';
-import type { BrothType, Category, Device } from '../../domain/recipes/types';
+import type { BrothType, Category, Device, WeightBasis } from '../../domain/recipes/types';
 
 export type Tint = { readonly fill: string; readonly ink: string; readonly ring: string };
 
@@ -65,6 +65,17 @@ export const DEVICE_TINTS: Readonly<Record<Device, Tint>> = {
   air_fryer: TINTS.peach,
   hornalla: TINTS.rose,
   sin_coccion: TINTS.mint,
+};
+
+// null where the ingredient's name or package already says it.
+export const BASIS_LABELS: Readonly<Record<WeightBasis, string | null>> = {
+  raw: 'peso crudo',
+  dry: null,
+  cooked_drained: 'peso escurrido',
+  edible: 'parte comestible',
+  ready: null,
+  powder: null,
+  as_purchased: null,
 };
 
 export const BROTH_LABELS: Readonly<Record<BrothType, string>> = {

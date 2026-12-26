@@ -73,7 +73,7 @@ export function RecipePicker({ entries, onClose }: { entries: readonly ShoppingE
             renderRow={(recipe) => {
               const count = entries.filter((e) => e.recipeId === recipe.id && (e.soupOnly === true) === soupOnly).length;
               const entry =
-                recipe.kind === 'plate'
+                recipe.kind !== 'soupMeal'
                   ? { recipeId: recipe.id, servings: 1 }
                   : soupOnly
                     ? { recipeId: recipe.id, servings: 1, soupOnly: true }

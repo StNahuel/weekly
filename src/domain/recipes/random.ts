@@ -1,14 +1,19 @@
 import type { Category, ProteinOption, Recipe } from './types';
 
-// No plate in the JSON is this light; the threshold keeps future light plates in the "Ligero" pool.
+// No main in the book is this light; the threshold keeps future light plates in the "Ligero" pool.
 export const LIGHT_MAX_KCAL = 450;
 
 export function isLight(recipe: Recipe): boolean {
   return recipe.kind === 'soupMeal' || recipe.referenceKcal <= LIGHT_MAX_KCAL;
 }
 
+// Soup meals only come up with "Ligero" on; archived recipes never do.
 export function candidates(recipes: readonly Recipe[], category: Category, light: boolean): Recipe[] {
-  return recipes.filter((r) => r.category === category && (!light || isLight(r)));
+  return recipes.filter((r) => !r.archived && r.category === category && (light ? isLight(r) : r.kind !== 'soupMeal'));
+}
+
+export function defaultRecipe(pool: readonly Recipe[]): Recipe | null {
+  return pool.find((r) => r.kind === 'modular' && r.isDefault) ?? null;
 }
 
 const pickFrom = <T>(pool: readonly T[], rng: () => number): T | null =>

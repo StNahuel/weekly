@@ -1,7 +1,22 @@
 import { calculateNutrition, type NutritionEstimate } from '../nutrition';
 import { roundGrams, roundTenth } from '../roundGrams';
+import { modularLines, modularMinutes, modularSteps, modularTitle, NO_SELECTION } from './modular';
 import { summarizeDevices } from './normalize';
-import type { Addition, BrothType, Catalog, Device, ProteinOption, Recipe, Soup, SoupMeal, Step } from './types';
+import {
+  MODULAR_METHODS,
+  type Addition,
+  type BrothType,
+  type Catalog,
+  type Device,
+  type ModularMethodId,
+  type ModularSelection,
+  type PlateMethodId,
+  type ProteinOption,
+  type Recipe,
+  type Soup,
+  type SoupMeal,
+  type Step,
+} from './types';
 
 export const SERVING_CHOICES = [1, 2, 3, 4] as const;
 export const CAPACITY_WARNING_GRAMS = 1650;
@@ -9,7 +24,12 @@ export const WATER_ID = 'water';
 
 export type SoupPrefs = { brothType: BrothType; includeOptional: boolean };
 
-export type RecipeOptions = SoupPrefs & { servings: number; proteinId?: string; method?: string | null };
+export type RecipeOptions = SoupPrefs & {
+  servings: number;
+  proteinId?: string;
+  method?: string | null;
+  selection?: ModularSelection;
+};
 
 export type ResolvedLine = { ingredientId: string; name: string; grams: number };
 
@@ -24,7 +44,7 @@ export type ResolvedRecipe = {
   method: MethodId;
   title: string;
   summary: string | null;
-  minutes: number;
+  minutes: number | null;
   servings: number;
   protein: ProteinOption | null;
   devices: Device[];
@@ -78,9 +98,11 @@ export function proteinOf(recipe: SoupMeal, proteinId: string | undefined): Prot
   return protein;
 }
 
-export type MethodId = 'ichef' | 'original' | 'meal' | 'soup';
+export type MethodId = PlateMethodId | ModularMethodId | 'meal' | 'soup';
 
 export type MethodChoice = { id: MethodId; label: string };
+
+const modularMethod = (method: MethodId): ModularMethodId | null => MODULAR_METHODS.find((m) => m === method) ?? null;
 
 // Plates offer "Con iChef" (when a variant exists) and the original; soup meals can be cooked as soup only.
 export function methodChoices(recipe: Recipe): MethodChoice[] {
@@ -90,6 +112,7 @@ export function methodChoices(recipe: Recipe): MethodChoice[] {
       { id: 'soup', label: 'Solo la sopa' },
     ];
   }
+  if (recipe.kind === 'modular') return recipe.methods;
   return recipe.methods.map((m) => ({ id: m.id, label: m.id === 'ichef' ? 'Con iChef' : 'Original' }));
 }
 
@@ -99,12 +122,13 @@ export function methodOf(recipe: Recipe, requested: string | null | undefined): 
 }
 
 export function displayTitle(recipe: Recipe, protein: ProteinOption | null, method?: MethodId): string {
-  if (recipe.kind === 'plate') return recipe.title;
+  if (recipe.kind !== 'soupMeal') return recipe.title;
   if (method === 'soup') return `Sopa ${recipe.soup.title}`;
   return protein ? `${recipe.soup.title} + ${protein.title}` : recipe.title;
 }
 
-export function minutesOf(recipe: Recipe, method?: MethodId): number {
+export function minutesOf(recipe: Recipe, method?: MethodId): number | null {
+  if (recipe.kind === 'modular') return recipe.minutes;
   if (recipe.kind === 'soupMeal') return method === 'soup' ? recipe.soup.minutes : recipe.minutesMakingSoup;
   const chosen = recipe.methods.find((m) => m.id === methodOf(recipe, method));
   return chosen?.minutes ?? recipe.minutes;
@@ -125,8 +149,17 @@ export function resolveRecipe(recipe: Recipe, options: RecipeOptions, catalog: C
   let summary: string | null = null;
   let soupLines: ResolvedLine[] = [];
   let otherLines: ResolvedLine[] = [];
+  let title: string | null = null;
+  let minutes = minutesOf(recipe, method);
 
-  if (recipe.kind === 'plate') {
+  if (recipe.kind === 'modular') {
+    const selection = options.selection ?? NO_SELECTION;
+    const cookWith = recipe.methods.length > 0 ? modularMethod(method) : null;
+    title = modularTitle(recipe, selection);
+    minutes = modularMinutes(recipe, selection, cookWith);
+    sections = [{ kind: 'main', title: 'Preparación', steps: modularSteps(recipe, selection, cookWith, servings) }];
+    otherLines = modularLines(recipe, selection, servings);
+  } else if (recipe.kind === 'plate') {
     const chosen = recipe.methods.find((m) => m.id === method) ?? recipe.methods[0];
     summary = chosen?.summary ?? null;
     sections = [{ kind: 'main', title: 'Preparación', steps: scaledSteps(chosen?.steps ?? recipe.steps, servings / recipe.baseServings) }];
@@ -152,9 +185,9 @@ export function resolveRecipe(recipe: Recipe, options: RecipeOptions, catalog: C
   return {
     recipe,
     method,
-    title: displayTitle(recipe, protein, method),
+    title: title ?? displayTitle(recipe, protein, method),
     summary,
-    minutes: minutesOf(recipe, method),
+    minutes,
     servings,
     protein,
     devices: summarizeDevices(sections.flatMap((s) => s.steps)),

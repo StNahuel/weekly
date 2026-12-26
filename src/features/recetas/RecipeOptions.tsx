@@ -2,8 +2,9 @@ import { useId } from 'react';
 import { CARD, SEGMENTS } from '../../app/ui';
 import { saveSoupPrefs } from '../../db/repo';
 import { methodChoices, SERVING_CHOICES, type ResolvedRecipe, type SoupPrefs } from '../../domain/recipes/resolve';
-import { BROTH_TYPES, type Recipe } from '../../domain/recipes/types';
+import { BROTH_TYPES, type ModularSelection, type Recipe } from '../../domain/recipes/types';
 import { BROTH_HINTS, BROTH_LABELS } from '../shared/labels';
+import { ModularGrams, ModularSlots } from '../shared/ModularOptions';
 
 const RADIO =
   'tap flex items-center gap-3 rounded-2xl border border-border px-3 transition-colors duration-150 has-[:checked]:border-mint-ink has-[:checked]:bg-mint has-[:checked]:text-mint-ink';
@@ -15,9 +16,20 @@ type RecipeOptionsProps = {
   onServingsChange: (servings: number) => void;
   onProteinChange: (proteinId: string) => void;
   onMethodChange: (method: string) => void;
+  selection: ModularSelection;
+  onSelectionChange: (selection: ModularSelection) => void;
 };
 
-export function RecipeOptions({ recipe, resolved, prefs, onServingsChange, onProteinChange, onMethodChange }: RecipeOptionsProps) {
+export function RecipeOptions({
+  recipe,
+  resolved,
+  prefs,
+  onServingsChange,
+  onProteinChange,
+  onMethodChange,
+  selection,
+  onSelectionChange,
+}: RecipeOptionsProps) {
   const name = useId();
   const methods = methodChoices(recipe);
   const optional =
@@ -25,17 +37,21 @@ export function RecipeOptions({ recipe, resolved, prefs, onServingsChange, onPro
 
   return (
     <section aria-label="Opciones" className={`space-y-4 ${CARD}`}>
+      {recipe.kind === 'modular' && recipe.slots.length > 0 && (
+        <ModularSlots recipe={recipe} selection={selection} onChange={onSelectionChange} />
+      )}
+
       {methods.length > 1 && (
         <div>
           <p className="text-sm font-semibold">Cómo prepararla</p>
-          <div role="group" aria-label="Cómo prepararla" className={`${SEGMENTS} mt-1 grid-cols-2`}>
+          <div role="group" aria-label="Cómo prepararla" className={`${SEGMENTS} mt-1 ${methods.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {methods.map((choice) => (
               <button
                 key={choice.id}
                 type="button"
                 aria-pressed={choice.id === resolved.method}
                 onClick={() => onMethodChange(choice.id)}
-                className="tap rounded-full font-semibold text-muted transition-colors duration-150 aria-pressed:bg-sky aria-pressed:text-sky-ink"
+                className={`tap rounded-full font-semibold text-muted transition-colors duration-150 aria-pressed:bg-sky aria-pressed:text-sky-ink ${methods.length > 2 ? 'px-1 text-sm leading-tight' : ''}`}
               >
                 {choice.label}
               </button>
@@ -60,6 +76,8 @@ export function RecipeOptions({ recipe, resolved, prefs, onServingsChange, onPro
           ))}
         </div>
       </div>
+
+      {recipe.kind === 'modular' && <ModularGrams recipe={recipe} selection={selection} onChange={onSelectionChange} />}
 
       {recipe.kind === 'soupMeal' && (
         <>

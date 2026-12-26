@@ -1,10 +1,29 @@
 # Data notes
 
-How `data/recetario.json` is read, and what the app changes on the way in. The JSON itself ships unchanged.
+How the recipe data is read, and what the app changes on the way in. `data/recetario.json` ships unchanged.
+
+## Modular catalog
+
+`data/modular-catalog.json` is the supplied `modular_meal_catalog_2027.json` with these text edits (no ids, grams, times or macros changed):
+- "Cociná el pasta" → "Cociná la pasta", and the pasta fallback note talks about pasta instead of "el grano seco";
+- the iChef rice and pasta steps no longer say "con la cantidad de agua del envase", because the step shows the fixed basket or jar water;
+- a person's name was removed from `sourceNotes` (the repository is public).
+
+What the app adds when it reads it:
+- **Ingredients**: only `wholewheat_pasta_dry` and `creatine_monohydrate` are new. For ids already in the book, the book's name, section and macros win; the catalog only fills in a missing weight basis, and a conflicting one fails seed loading.
+- **Archived recipes**: the previous plates, breakfasts and snacks keep their ids and data and move to the "Anteriores" filter. Soups and juices are untouched.
+- **"Fruta" snack**: `snack_fruit`, built from the catalog's fruit options, covers fruit on its own or after a meal.
+- **Title**: the preset's name only while its four slots are unchanged; otherwise "Proteína con guarnición, vegetales".
+- **Order**: side, protein, cooked vegetables, cold parts, serving. Components on the same appliance go in successive batches; they are marked parallel only when the first one runs on a different appliance. The minutes shown add the middle of each range per appliance.
+- **Oil**: the 10 g are split in half-gram steps between the parts cooked in the air fryer or pan and the finish, and always add up to the plate's total.
+- **Seasoning**: garlic, ginger and pepper go in with the protein; the rest finishes the plate.
+- **iChef**: the catalog leaves mode and speed open. The app fills them from `docs/ICHEF_REFERENCE.md`, as the existing iChef variants do (steam: 750 g water, vel. 1; rice in the basket: 1000 g, 100 °C, vel. 2; pasta: 1500 g, 95 °C, 0.3 Reversa). Every such step says it is untested on this device and points to Sartén / hornalla.
+- **Creatine** is never part of a recipe or of the macros. It is a number of days on the shopping list.
+- **Not used**: `mealRules`, `status` and the energy notes. The app has no calorie target, day plan or meal slots, and none were added.
 
 ## Categories and the "Ligero" filter
 
-The four JSON categories map one to one to the four choices on Elegir (`principales` is shown as "Almuerzo / Cena"). "Ligero" keeps soup + protein meals (`caldo_con_proteina`, roughly 300–440 kcal) and any plate whose reference kcal is ≤ 450. No plate in the current JSON is that light (the lightest is ~625 kcal), so in practice Ligero means the 17 soup meals.
+The four JSON categories map one to one to the four choices on Elegir (`principales` is shown as "Almuerzo / Cena"). With "Ligero" off, Elegir draws only the modular presets. "Ligero" switches to soup + protein meals (`caldo_con_proteina`, roughly 300–440 kcal) and any plate whose reference kcal is ≤ 450. No main is that light, so in practice Ligero means the 17 soup meals.
 
 ## Devices
 
