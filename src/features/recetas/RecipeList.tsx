@@ -22,7 +22,11 @@ export function SearchField({ value, onChange, label }: { value: string; onChang
   );
 }
 
-const EXTRA_LABELS: Readonly<Record<(typeof EXTRA_FILTERS)[number], string>> = { sopas: 'Sopas', ichef: 'Con iChef' };
+const EXTRA_LABELS: Readonly<Record<(typeof EXTRA_FILTERS)[number], string>> = {
+  sopas: 'Sopas',
+  ichef: 'Con iChef',
+  anteriores: 'Anteriores',
+};
 
 export function CategoryFilter({
   value,
@@ -56,16 +60,20 @@ export function CategoryFilter({
 
 export function RecipeRowContent({ recipe, soupOnly = false }: { recipe: Recipe; soupOnly?: boolean }) {
   const tint = CATEGORY_TINTS[recipe.category];
-  const subtype = recipe.kind === 'plate' ? subtypeLabel(recipe.subtype) : subtypeLabel('caldo_con_proteina');
+  const subtype =
+    recipe.kind === 'modular' ? null : recipe.kind === 'plate' ? subtypeLabel(recipe.subtype) : subtypeLabel('caldo_con_proteina');
+  const minutes = minutesOf(recipe, soupOnly ? 'soup' : undefined);
   return (
     <span className="min-w-0 flex-1">
       <span className="block font-semibold">{recipe.kind === 'soupMeal' ? (soupOnly ? `Sopa ${recipe.soup.title}` : `${recipe.soup.title} + proteína`) : recipe.title}</span>
       <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         {subtype && <span className={`rounded-full px-2 text-xs font-semibold ${tint.fill} ${tint.ink}`}>{subtype}</span>}
-        <span className="inline-flex items-center gap-1">
-          <Timer aria-hidden="true" size={14} />
-          {`${String(minutesOf(recipe, soupOnly ? 'soup' : undefined))} min`}
-        </span>
+        {minutes !== null && (
+          <span className="inline-flex items-center gap-1">
+            <Timer aria-hidden="true" size={14} />
+            {`${String(minutes)} min`}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5">
           {recipe.devices.map((device) => {
             const Icon = DEVICE_ICONS[device];

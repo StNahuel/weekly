@@ -5,7 +5,14 @@ import type { BrothType } from '../domain/recipes/types';
 // wherever it is cooked.
 export type SoupPrefRecord = { recipeId: string; brothType: BrothType; includeOptional: boolean };
 
-export type ShoppingRecord = { id: 'current'; entries: ShoppingEntry[]; checked: string[]; updatedAt: string };
+export type ShoppingRecord = {
+  id: 'current';
+  entries: ShoppingEntry[];
+  checked: string[];
+  // Missing in lists saved before the modular catalog; means the supplement was not added.
+  supplementDays?: number;
+  updatedAt: string;
+};
 
 export type Settings = { largeText: boolean };
 

@@ -14,12 +14,13 @@ import { NutritionDisclosure } from '../shared/NutritionDisclosure';
 import { capacityText, CURRY_PASTE_ID, CURRY_TURMERIC_NOTE, MACHINE_NOTICE } from './copy';
 import { RecipeOptions } from './RecipeOptions';
 import { StepOverview } from './StepOverview';
-import { recipeSearch, useRecipeView } from './useRecipeView';
+import { useRecipeView } from './useRecipeView';
 
 // Plates use water for boiling and blanching; a summed total is meaningless, so it shows per step.
 const COOKING_WATER = new Set(['water', 'ice']);
 
-function minutesText({ recipe, method, minutes }: ResolvedRecipe): string {
+function minutesText({ recipe, method, minutes }: ResolvedRecipe): string | null {
+  if (minutes === null) return null;
   if (recipe.kind === 'soupMeal' && method === 'meal') {
     return `≈ ${String(minutes)} min haciendo la sopa · ${String(recipe.minutesWithPreparedSoup)} min con la sopa hecha`;
   }
@@ -28,11 +29,14 @@ function minutesText({ recipe, method, minutes }: ResolvedRecipe): string {
 
 function Ingredients({ resolved }: { resolved: ResolvedRecipe }) {
   const servings = servingsLabel(resolved.servings);
-  if (resolved.recipe.kind === 'plate') {
+  if (resolved.recipe.kind !== 'soupMeal') {
     return (
       <section aria-labelledby="ingredients-heading" className={`space-y-3 ${CARD}`}>
         <h2 id="ingredients-heading" className="text-lg font-semibold">{`Ingredientes · ${servings}`}</h2>
-        <IngredientList lines={resolved.totals.filter((l) => !COOKING_WATER.has(l.ingredientId))} />
+        <IngredientList
+          lines={resolved.totals.filter((l) => !COOKING_WATER.has(l.ingredientId))}
+          showBasis={resolved.recipe.kind === 'modular'}
+        />
         {resolved.totals.some((l) => COOKING_WATER.has(l.ingredientId)) && (
           <p className="text-sm text-muted">El agua y el hielo se indican en cada paso.</p>
         )}
@@ -64,7 +68,7 @@ function Ingredients({ resolved }: { resolved: ResolvedRecipe }) {
 export default function RecipeDetail() {
   const { recipeId = '' } = useParams();
   const navigate = useNavigate();
-  const { recipe, prefs, resolved, setServings, setProtein, setMethod } = useRecipeView(recipeId);
+  const { recipe, prefs, resolved, selection, search, setServings, setProtein, setMethod, setSelection } = useRecipeView(recipeId);
   const [added, setAdded] = useState(false);
 
   if (!recipe) {
@@ -77,11 +81,11 @@ export default function RecipeDetail() {
   }
   if (!prefs || !resolved) return <Loading />;
 
+  const time = minutesText(resolved);
   const tint = CATEGORY_TINTS[recipe.category];
   const subtype =
-    recipe.kind === 'plate' ? subtypeLabel(recipe.subtype) : resolved.method === 'soup' ? 'Sopa' : subtypeLabel('caldo_con_proteina');
+    recipe.kind === 'modular' ? null : recipe.kind === 'plate' ? subtypeLabel(recipe.subtype) : resolved.method === 'soup' ? 'Sopa' : subtypeLabel('caldo_con_proteina');
   const usesIchef = resolved.sections.some((s) => s.steps.some((step) => step.device === 'ichef'));
-  const search = recipeSearch(resolved.servings, resolved.protein?.id, resolved.method);
   const notes = recipe.kind === 'soupMeal' ? [...recipe.soup.notes, ...recipe.notes] : recipe.notes;
   // History index 0 means the page was opened directly; going back would leave the app.
   const historyIndex = (window.history.state as { idx?: unknown } | null)?.idx;
@@ -93,7 +97,9 @@ export default function RecipeDetail() {
       ? { ...base, proteinId: resolved.protein.id }
       : resolved.method === 'soup'
         ? { ...base, soupOnly: true }
-        : base;
+        : recipe.kind === 'modular'
+          ? { ...base, selection }
+          : base;
     await addShoppingEntry(entry);
     setAdded(true);
   };
@@ -109,13 +115,16 @@ export default function RecipeDetail() {
           <span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${tint.fill} ${tint.ink}`}>
             {CATEGORY_LABELS[recipe.category]}
           </span>
+          {recipe.archived && <span className="rounded-full border border-border px-3 py-0.5 text-sm text-muted">Receta anterior</span>}
           {subtype && <span className="rounded-full border border-border px-3 py-0.5 text-sm text-muted">{subtype}</span>}
         </div>
         <h1 className="text-2xl font-semibold">{resolved.title}</h1>
-        <p className="inline-flex items-center gap-1.5 text-muted">
-          <Timer aria-hidden="true" size={18} />
-          {minutesText(resolved)}
-        </p>
+        {time && (
+          <p className="inline-flex items-center gap-1.5 text-muted">
+            <Timer aria-hidden="true" size={18} />
+            {time}
+          </p>
+        )}
         <DeviceChips devices={resolved.devices} />
         {resolved.summary && <p className="font-semibold text-sky-ink">{resolved.summary}</p>}
         {recipe.kind === 'soupMeal' && (
@@ -133,6 +142,8 @@ export default function RecipeDetail() {
         onServingsChange={setServings}
         onProteinChange={setProtein}
         onMethodChange={setMethod}
+        selection={selection}
+        onSelectionChange={setSelection}
       />
 
       <Ingredients resolved={resolved} />

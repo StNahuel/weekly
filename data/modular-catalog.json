@@ -1,0 +1,1992 @@
+{
+  "schemaVersion": "1.0.0-modular-overlay",
+  "dataVersion": "2026-12-25-modular-summer-v1",
+  "locale": "es-UY",
+  "title": "Comidas simples — definición sostenible",
+  "status": "proposed_catalog_overlay_not_drop_in_replacement_not_medical_prescription",
+  "scope": {
+    "replaceCurrentMainRecipeDiscovery": true,
+    "preserveLegacyRecipesForHistory": true,
+    "preserveExistingSoups": true,
+    "retainOriginalIngredientCatalogAndSoupEngine": true,
+    "preserveShoppingPlanner": true,
+    "preserveExistingMealSlots": true,
+    "allowMainAtLunchAndDinner": true
+  },
+  "sourceNotes": {
+    "ingredientMacros": "Selected IDs and generic estimates reused from the latest saved recetario.json (2026-11-30); labels take precedence; whole-wheat pasta is a separate provisional estimate. No app runtime/repo was inspected.",
+    "nutrition": "Historical dietitian plan (2026-07-16 and subsequent control): moderate deficit and practical protein target 145–150 g/day; no verified absolute energy target. Portions are editable examples, not prescribed daily intake.",
+    "cooking": "The suggestions are starting points, not tested on the user's exact iChef or Air Fryer. Manufacturer instructions and food doneness take priority."
+  },
+  "mealRules": {
+    "defaultSlots": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "optionalSlots": [
+      "snack",
+      "fruit"
+    ],
+    "snackIsOptionalNotForbidden": true,
+    "doNotEnforceFasting": true,
+    "mainServingAdjustable": true,
+    "defaultProteinReferenceGramsPerDay": [
+      145,
+      150
+    ],
+    "proteinReferenceStatus": "historical_dietitian_reference_pending_reassessment",
+    "dailyEnergyTargetKcal": null,
+    "energyTargetPolicy": "Preserve existing editable preferences; never silently install a stricter target. If no confirmed target, leave unconfigured. Avoid compensatory fasting or exercise; warn when selected meals may be insufficient relative to an explicitly configured goal.",
+    "socialMealsUnpenalized": true,
+    "noForcedCarbTiming": true,
+    "fruitPolicy": "Whole fruit is default; optional at meals or separately, without a hard limit.",
+    "fatPolicy": "One shared olive-oil allocation per main; distribute across protein, carb and vegetables; do not duplicate oil at each stage.",
+    "soupsPolicy": "Keep existing 17 soup recipes/data/steps; do not include soup by default in summer main presets; allow manual selection as before.",
+    "labelPolicy": "Use real product labels where available; macros are estimates; missing nutrient values are unknown, not zero."
+  },
+  "ingredientCatalog": [
+    {
+      "id": "chicken_breast",
+      "name": "Pechuga de pollo",
+      "category": "Carnicería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 110,
+        "protein": 23,
+        "carbs": 0,
+        "fat": 2
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "lean_beef",
+      "name": "Carne vacuna magra",
+      "category": "Carnicería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 145,
+        "protein": 21,
+        "carbs": 0,
+        "fat": 6
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "salmon",
+      "name": "Salmón",
+      "category": "Pescadería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 208,
+        "protein": 20,
+        "carbs": 0,
+        "fat": 13
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [
+        "pescado"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "shrimp",
+      "name": "Camarones",
+      "category": "Pescadería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 85,
+        "protein": 19,
+        "carbs": 0,
+        "fat": 1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [
+        "crustáceos"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "whey_powder",
+      "name": "Proteína whey",
+      "category": "Suplementos",
+      "weightBasis": "powder",
+      "macrosPer100g": {
+        "kcal": 385,
+        "protein": 78,
+        "carbs": 8,
+        "fat": 6
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "30 g suelen aportar aproximadamente 22–25 g de proteína; revisar envase.",
+      "allergens": [
+        "leche"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "rice_dry",
+      "name": "Arroz integral (seco)",
+      "category": "Almacén",
+      "weightBasis": "dry",
+      "macrosPer100g": {
+        "kcal": 360,
+        "protein": 7.5,
+        "carbs": 76,
+        "fat": 2.7
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "category": "Verdulería",
+      "weightBasis": "edible",
+      "macrosPer100g": {
+        "kcal": 89,
+        "protein": 1.1,
+        "carbs": 23,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "olive_oil",
+      "name": "Aceite de oliva",
+      "category": "Condimentos",
+      "weightBasis": "ready",
+      "macrosPer100g": {
+        "kcal": 884,
+        "protein": 0,
+        "carbs": 0,
+        "fat": 100
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "potato",
+      "name": "Papa pelada",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 77,
+        "protein": 2,
+        "carbs": 17,
+        "fat": 0.1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "sweet_potato",
+      "name": "Boniato",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 86,
+        "protein": 1.6,
+        "carbs": 20,
+        "fat": 0.1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "broccoli",
+      "name": "Brócoli",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 34,
+        "protein": 2.8,
+        "carbs": 7,
+        "fat": 0.4
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "zucchini",
+      "name": "Zucchini",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 17,
+        "protein": 1.2,
+        "carbs": 3.1,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "carrot",
+      "name": "Zanahoria",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 41,
+        "protein": 0.9,
+        "carbs": 10,
+        "fat": 0.2
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "red_pepper",
+      "name": "Morrón rojo",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 31,
+        "protein": 1,
+        "carbs": 6,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "tomato",
+      "name": "Tomate",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 18,
+        "protein": 0.9,
+        "carbs": 3.9,
+        "fat": 0.2
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "cucumber",
+      "name": "Pepino",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 15,
+        "protein": 0.7,
+        "carbs": 3.6,
+        "fat": 0.1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "onion",
+      "name": "Cebolla",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 40,
+        "protein": 1.1,
+        "carbs": 9.3,
+        "fat": 0.1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "protein_bar",
+      "name": "Barrita B3st (etiqueta de 60 g)",
+      "category": "Almacén",
+      "weightBasis": "ready",
+      "macrosPer100g": {
+        "kcal": 390,
+        "protein": 33.3333,
+        "carbs": 35,
+        "fat": 16,
+        "fiber": 18.3333,
+        "saturatedFat": 4.6667,
+        "sodiumMg": 151.6667
+      },
+      "estimateQuality": "label_supplied_by_user",
+      "notes": "Etiqueta por barrita de 60 g: 234 kcal, 20 g proteína, 21 g carbohidratos, 9.6 g grasa, 11 g fibra.",
+      "allergens": [
+        "revisar etiqueta"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "oat_milk_unsweetened",
+      "name": "Leche de avena sin azúcar",
+      "category": "Lácteos y bebidas",
+      "weightBasis": "as_purchased",
+      "macrosPer100g": {
+        "kcal": 42,
+        "protein": 1,
+        "carbs": 6.7,
+        "fat": 1.5
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Conversión aproximada 250 ml ≈ 250 g; priorizar etiqueta real.",
+      "allergens": [
+        "oats"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase.",
+      "purchaseUnit": "ml",
+      "densityGPerMlApprox": 1
+    },
+    {
+      "id": "kiwi",
+      "name": "Kiwi (pulpa)",
+      "category": "Frutería",
+      "weightBasis": "edible",
+      "macrosPer100g": {
+        "kcal": 61,
+        "protein": 1.1,
+        "carbs": 14.7,
+        "fat": 0.5
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "blueberries",
+      "name": "Arándanos",
+      "category": "Frutería",
+      "weightBasis": "edible",
+      "macrosPer100g": {
+        "kcal": 57,
+        "protein": 0.7,
+        "carbs": 14.5,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "garlic",
+      "name": "Ajo",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 149,
+        "protein": 6.4,
+        "carbs": 33.1,
+        "fat": 0.5
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "lemon_juice",
+      "name": "Jugo de limón",
+      "category": "Frutería",
+      "weightBasis": "ready",
+      "macrosPer100g": {
+        "kcal": 22,
+        "protein": 0.4,
+        "carbs": 6.9,
+        "fat": 0.2
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "oregano_fresh",
+      "name": "Orégano fresco",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 44,
+        "protein": 2.2,
+        "carbs": 8,
+        "fat": 1
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "basil_fresh",
+      "name": "Albahaca fresca",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 23,
+        "protein": 3.2,
+        "carbs": 2.7,
+        "fat": 0.6
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "mushrooms",
+      "name": "Champiñones",
+      "category": "Verdulería",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 22,
+        "protein": 3.1,
+        "carbs": 3.3,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores orientativos: varían por variedad, marca y preparación.",
+      "allergens": [],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "greek_yogurt_plain",
+      "name": "Yogur griego natural sin azúcar",
+      "category": "Lácteos",
+      "weightBasis": "ready",
+      "macrosPer100g": {
+        "kcal": 97,
+        "protein": 9,
+        "carbs": 3.9,
+        "fat": 5
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Usar etiqueta específica: contenido graso/proteico varía mucho.",
+      "allergens": [
+        "leche"
+      ],
+      "nutritionSource": "Valor genérico o etiqueta del catálogo previo; confirmar con envase."
+    },
+    {
+      "id": "arugula",
+      "name": "Rúcula",
+      "category": "Ingrediente",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 25,
+        "protein": 2.6,
+        "carbs": 3.7,
+        "fat": 0.7
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar."
+    },
+    {
+      "id": "ginger",
+      "name": "Jengibre fresco",
+      "category": "Ingrediente",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 80,
+        "protein": 1.8,
+        "carbs": 18,
+        "fat": 0.8
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar."
+    },
+    {
+      "id": "soy_sauce",
+      "name": "Salsa de soja",
+      "category": "Ingrediente",
+      "weightBasis": "ready",
+      "macrosPer100g": {
+        "kcal": 55,
+        "protein": 8,
+        "carbs": 5,
+        "fat": 0
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar.",
+      "allergens": [
+        "soja",
+        "trigo posible"
+      ]
+    },
+    {
+      "id": "kale",
+      "name": "Kale",
+      "category": "Ingrediente",
+      "weightBasis": "raw",
+      "macrosPer100g": {
+        "kcal": 35,
+        "protein": 2.9,
+        "carbs": 4.4,
+        "fat": 1.5
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar."
+    },
+    {
+      "id": "chickpeas_cooked",
+      "name": "Garbanzos cocidos",
+      "category": "Ingrediente",
+      "weightBasis": "cooked_drained",
+      "macrosPer100g": {
+        "kcal": 164,
+        "protein": 8.9,
+        "carbs": 27.4,
+        "fat": 2.6
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar.",
+      "notes": "Peso cocido y escurrido; preferir conserva lista para usar. No sumar pesos secos y cocidos."
+    },
+    {
+      "id": "lentils_cooked",
+      "name": "Lentejas cocidas",
+      "category": "Ingrediente",
+      "weightBasis": "cooked_drained",
+      "macrosPer100g": {
+        "kcal": 116,
+        "protein": 9,
+        "carbs": 20,
+        "fat": 0.4
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar.",
+      "notes": "Peso cocido y escurrido; preferir conserva lista para usar. No sumar pesos secos y cocidos."
+    },
+    {
+      "id": "black_pepper",
+      "name": "Pimienta negra",
+      "category": "Ingrediente",
+      "weightBasis": "crudo o como indica el nombre",
+      "macrosPer100g": {
+        "kcal": 251,
+        "protein": 10,
+        "carbs": 64,
+        "fat": 3.3
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Referencia genérica provisional; marca/corte puede variar."
+    },
+    {
+      "id": "strawberries",
+      "name": "Frutillas",
+      "category": "Frutas y aromáticos",
+      "weightBasis": "edible",
+      "macrosPer100g": {
+        "kcal": 32,
+        "protein": 0.7,
+        "carbs": 7.7,
+        "fat": 0.3
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores aproximados. Contrastar etiqueta, variedades y contenido real.",
+      "nutritionSource": "Valores de referencia de composición de alimentos, estimación genérica. No son valores analíticos de lote."
+    },
+    {
+      "id": "apple",
+      "name": "Manzana fresca",
+      "category": "Frutas y aromáticos",
+      "weightBasis": "edible",
+      "macrosPer100g": {
+        "kcal": 52,
+        "protein": 0.3,
+        "carbs": 13.8,
+        "fat": 0.2
+      },
+      "estimateQuality": "generic_estimate",
+      "notes": "Valores aproximados. Contrastar etiqueta, variedades y contenido real.",
+      "nutritionSource": "Valores de referencia de composición de alimentos, estimación genérica. No son valores analíticos de lote."
+    },
+    {
+      "id": "wholewheat_pasta_dry",
+      "name": "Pasta integral (seca)",
+      "category": "Almacén",
+      "weightBasis": "dry",
+      "macrosPer100g": {
+        "kcal": 350,
+        "protein": 13,
+        "carbs": 70,
+        "fat": 2.5
+      },
+      "estimateQuality": "generic_estimate",
+      "nutritionSource": "Estimación provisional de pasta integral seca; reemplazar con etiqueta real. No reutilizar macros de pasta común sin comprobar.",
+      "allergens": [
+        "gluten"
+      ],
+      "notes": "Peso seco."
+    },
+    {
+      "id": "creatine_monohydrate",
+      "name": "Creatina monohidratada",
+      "category": "Suplementos",
+      "weightBasis": "powder",
+      "macrosPer100g": {
+        "kcal": 0,
+        "protein": 0,
+        "carbs": 0,
+        "fat": 0
+      },
+      "estimateQuality": "not_food",
+      "nutritionSource": "Suplemento no alimentario; excluir de los totales de macronutrientes.",
+      "allergens": [],
+      "notes": "La indicación histórica de la nutricionista fue 3–5 g/día; no duplicar por cada comida."
+    }
+  ],
+  "methods": [
+    {
+      "id": "air_fryer",
+      "label": "Air Fryer",
+      "instruction": "Usá la cesta en una sola capa; si una guarnición necesita agua, mostrá la alternativa de cocina indicada."
+    },
+    {
+      "id": "skillet",
+      "label": "Sartén / hornalla",
+      "instruction": "Usá sartén, olla o sartén profunda según el ingrediente."
+    },
+    {
+      "id": "ichef",
+      "label": "iChef",
+      "instruction": "Verificá programas, accesorios, velocidad y límites en el manual del modelo real. Si la cocción requiere dorado o un programa incompatible, mostrá la alternativa híbrida en lugar de inventar parámetros."
+    }
+  ],
+  "sharedMainIngredients": [
+    {
+      "ingredientId": "olive_oil",
+      "grams": 10
+    }
+  ],
+  "components": {
+    "proteins": [
+      {
+        "id": "chicken",
+        "label": "Pollo",
+        "ingredients": [
+          {
+            "ingredientId": "chicken_breast",
+            "grams": 200
+          }
+        ],
+        "safety": {
+          "internalTemperatureC": 74
+        },
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Secá la pechuga descongelada, cortá en filetes de grosor parejo y condimentá. Usá parte del aceite previsto para el plato."
+              },
+              {
+                "instruction": "Cociná en una capa, dando vuelta a mitad. Verificá 74 °C en el centro.",
+                "minutesRange": [
+                  14,
+                  20
+                ],
+                "temperatureC": 190,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cortá en filetes parejos y cociná en sartén caliente a fuego medio-alto; dorá de ambos lados, bajá el fuego si es necesario y verificá 74 °C en el centro.",
+                "minutesRange": [
+                  10,
+                  16
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Cociná los filetes al vapor hasta llegar a 74 °C internos; prolongá en tandas cortas si falta.",
+                "minutesRange": [
+                  15,
+                  24
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "beef",
+        "label": "Carne vacuna magra",
+        "ingredients": [
+          {
+            "ingredientId": "lean_beef",
+            "grams": 200
+          }
+        ],
+        "safety": {
+          "internalTemperatureC": 63,
+          "restMinutes": 3,
+          "groundMeatTemperatureC": 71
+        },
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Usá un bife entero descongelado de grosor parejo. Cociná, dando vuelta a mitad; verificá 63 °C internos y dejá reposar 3 minutos.",
+                "minutesRange": [
+                  8,
+                  15
+                ],
+                "temperatureC": 200,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Secá el bife, dorá en sartén a fuego medio-alto. Verificá 63 °C internos y reposá 3 minutos; cociná más si preferís.",
+                "minutesRange": [
+                  6,
+                  14
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "hybrid",
+            "fallbackMethod": "skillet",
+            "reason": "Para un bife dorado, cociná la carne en sartén y prepará las guarniciones compatibles en iChef."
+          }
+        }
+      },
+      {
+        "id": "salmon",
+        "label": "Salmón",
+        "ingredients": [
+          {
+            "ingredientId": "salmon",
+            "grams": 220
+          }
+        ],
+        "safety": {
+          "internalTemperatureC": 63
+        },
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Secá el filete descongelado y colocá con la piel hacia abajo; no amontones. Cociná hasta alcanzar 63 °C internos.",
+                "minutesRange": [
+                  10,
+                  16
+                ],
+                "temperatureC": 185,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cociná en sartén a fuego medio, primero del lado de la piel si tiene. Dalo vuelta con cuidado y verificá 63 °C internos.",
+                "minutesRange": [
+                  8,
+                  14
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Cociná el filete en la vaporera hasta que llegue a 63 °C internos.",
+                "minutesRange": [
+                  12,
+                  18
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "shrimp",
+        "label": "Camarones",
+        "ingredients": [
+          {
+            "ingredientId": "shrimp",
+            "grams": 230
+          }
+        ],
+        "safety": {
+          "doneness": "Carne firme, perlada y opaca en todo el camarón."
+        },
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Usá camarones crudos descongelados, pelados y secos. Cociná en una sola capa, moviendo a mitad, hasta que estén firmes, perlados y opacos.",
+                "minutesRange": [
+                  5,
+                  9
+                ],
+                "temperatureC": 190,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Salteá los camarones descongelados en sartén caliente en una sola capa hasta que estén firmes, perlados y opacos.",
+                "minutesRange": [
+                  4,
+                  7
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Distribuí los camarones crudos, descongelados y pelados en la vaporera; cociná hasta que la carne esté firme, perlada y opaca.",
+                "minutesRange": [
+                  5,
+                  9
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "carbs": [
+      {
+        "id": "potatoes",
+        "label": "Papa",
+        "ingredients": [
+          {
+            "ingredientId": "potato",
+            "grams": 250
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá en cubos o gajos de 2 cm y secá. Mezclá con parte del aceite total del plato. Cociná en una sola capa y mové a mitad hasta que estén tiernos.",
+                "minutesRange": [
+                  20,
+                  30
+                ],
+                "temperatureC": 190,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cortá en cubos de 1–2 cm. Agregá un poco de agua a una sartén profunda, tapá y cociná a fuego medio hasta que estén tiernos. Destapá, dejá evaporar y dorá con parte del aceite.",
+                "minutesRange": [
+                  15,
+                  25
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Cortá en cubos de 2 cm y cociná en vaporera o canasta compatible hasta que estén tiernos al pinchar.",
+                "minutesRange": [
+                  18,
+                  28
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "sweet_potatoes",
+        "label": "Boniato",
+        "ingredients": [
+          {
+            "ingredientId": "sweet_potato",
+            "grams": 250
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá en cubos o gajos de 2 cm y secá. Mezclá con parte del aceite total del plato. Cociná en una sola capa y mové a mitad hasta que estén tiernos.",
+                "minutesRange": [
+                  20,
+                  30
+                ],
+                "temperatureC": 190,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cortá en cubos de 1–2 cm. Agregá un poco de agua a una sartén profunda, tapá y cociná a fuego medio hasta que estén tiernos. Destapá, dejá evaporar y dorá con parte del aceite.",
+                "minutesRange": [
+                  15,
+                  25
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Cortá en cubos de 2 cm y cociná en vaporera o canasta compatible hasta que estén tiernos al pinchar.",
+                "minutesRange": [
+                  18,
+                  28
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "brown_rice",
+        "label": "Arroz integral",
+        "ingredients": [
+          {
+            "ingredientId": "rice_dry",
+            "grams": 70
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "hybrid",
+            "fallbackMethod": "skillet",
+            "reason": "El grano seco necesita agua; preparalo en olla o sartén profunda mientras la proteína se hace en Air Fryer."
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cociná el arroz en olla o sartén profunda con agua según la proporción y el tiempo del envase. Escurrí si corresponde.",
+                "minutesRange": [
+                  25,
+                  45
+                ],
+                "appliance": "stovetop"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Cociná el arroz en la modalidad o canasta para cereales/pasta admitida por tu iChef, respetando el llenado máximo. Ajustá el tiempo al envase; usá el modo y la velocidad indicados por el fabricante.",
+                "minutesRange": [
+                  25,
+                  45
+                ],
+                "appliance": "ichef",
+                "mode": "grain_or_pasta",
+                "speed": null
+              }
+            ],
+            "fallbackMethod": "skillet"
+          }
+        }
+      },
+      {
+        "id": "wholewheat_pasta",
+        "label": "Pasta integral",
+        "ingredients": [
+          {
+            "ingredientId": "wholewheat_pasta_dry",
+            "grams": 80
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "hybrid",
+            "fallbackMethod": "skillet",
+            "reason": "La pasta seca necesita agua; preparala en olla o sartén profunda mientras la proteína se hace en Air Fryer."
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Cociná la pasta en olla o sartén profunda con agua según la proporción y el tiempo del envase. Escurrí si corresponde.",
+                "minutesRange": [
+                  8,
+                  13
+                ],
+                "appliance": "stovetop"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Cociná la pasta en la modalidad o canasta para cereales/pasta admitida por tu iChef, respetando el llenado máximo. Ajustá el tiempo al envase; usá el modo y la velocidad indicados por el fabricante.",
+                "minutesRange": [
+                  8,
+                  13
+                ],
+                "appliance": "ichef",
+                "mode": "grain_or_pasta",
+                "speed": null
+              }
+            ],
+            "fallbackMethod": "skillet"
+          }
+        }
+      },
+      {
+        "id": "lentils",
+        "label": "Lentejas",
+        "ingredients": [
+          {
+            "ingredientId": "lentils_cooked",
+            "grams": 150,
+            "weightBasis": "cooked_drained"
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "chickpeas",
+        "label": "Garbanzos",
+        "ingredients": [
+          {
+            "ingredientId": "chickpeas_cooked",
+            "grams": 150,
+            "weightBasis": "cooked_drained"
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Usá legumbres ya cocidas; si son de lata o frasco, escurrí y enjuagá. Serví frías o calentá aparte si preferís.",
+                "appliance": "none"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "vegetableMixes": [
+      {
+        "id": "broccoli_carrot",
+        "label": "Brócoli y zanahoria",
+        "ingredients": [
+          {
+            "ingredientId": "broccoli",
+            "grams": 150
+          },
+          {
+            "ingredientId": "carrot",
+            "grams": 100
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá y cortá los vegetales en tamaños parejos. Mezclá con parte del aceite del plato y cociná en una capa; mové a mitad y verificá que estén tiernos.",
+                "minutesRange": [
+                  8,
+                  16
+                ],
+                "temperatureC": 185,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá y salteá en sartén a fuego medio-alto con una porción del aceite. Si hace falta, agregá un poco de agua y tapá brevemente.",
+                "minutesRange": [
+                  10,
+                  15
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Lavá, cortá y cociná al vapor hasta que estén tiernos, sin pasarlos.",
+                "minutesRange": [
+                  10,
+                  15
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        },
+        "serveCold": false
+      },
+      {
+        "id": "pepper_zucchini",
+        "label": "Morrón y zucchini",
+        "ingredients": [
+          {
+            "ingredientId": "red_pepper",
+            "grams": 100
+          },
+          {
+            "ingredientId": "zucchini",
+            "grams": 150
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá y cortá los vegetales en tamaños parejos. Mezclá con parte del aceite del plato y cociná en una capa; mové a mitad y verificá que estén tiernos.",
+                "minutesRange": [
+                  8,
+                  12
+                ],
+                "temperatureC": 185,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá y salteá en sartén a fuego medio-alto con una porción del aceite. Si hace falta, agregá un poco de agua y tapá brevemente.",
+                "minutesRange": [
+                  6,
+                  10
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Lavá, cortá y cociná al vapor hasta que estén tiernos, sin pasarlos.",
+                "minutesRange": [
+                  6,
+                  10
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        },
+        "serveCold": false
+      },
+      {
+        "id": "arugula_tomato",
+        "label": "Rúcula, tomate y cebolla",
+        "ingredients": [
+          {
+            "ingredientId": "arugula",
+            "grams": 50
+          },
+          {
+            "ingredientId": "tomato",
+            "grams": 160
+          },
+          {
+            "ingredientId": "onion",
+            "grams": 40
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          }
+        },
+        "serveCold": true
+      },
+      {
+        "id": "mushrooms_tomato",
+        "label": "Hongos, tomate y cebolla",
+        "ingredients": [
+          {
+            "ingredientId": "mushrooms",
+            "grams": 150
+          },
+          {
+            "ingredientId": "tomato",
+            "grams": 70
+          },
+          {
+            "ingredientId": "onion",
+            "grams": 30
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá y cortá los vegetales en tamaños parejos. Mezclá con parte del aceite del plato y cociná en una capa; mové a mitad y verificá que estén tiernos.",
+                "minutesRange": [
+                  8,
+                  14
+                ],
+                "temperatureC": 185,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá y salteá en sartén a fuego medio-alto con una porción del aceite. Si hace falta, agregá un poco de agua y tapá brevemente.",
+                "minutesRange": [
+                  7,
+                  12
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Lavá, cortá y cociná al vapor hasta que estén tiernos, sin pasarlos.",
+                "minutesRange": [
+                  7,
+                  12
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        },
+        "serveCold": false
+      },
+      {
+        "id": "summer_salad",
+        "label": "Tomate, pepino y morrón",
+        "ingredients": [
+          {
+            "ingredientId": "tomato",
+            "grams": 110
+          },
+          {
+            "ingredientId": "cucumber",
+            "grams": 90
+          },
+          {
+            "ingredientId": "red_pepper",
+            "grams": 50
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "no_cook",
+            "steps": [
+              {
+                "instruction": "Lavá los vegetales, cortalos y mezclalos en un bol; aderezá al servir. Conservá en frío hasta comer.",
+                "appliance": "none"
+              }
+            ]
+          }
+        },
+        "serveCold": true
+      },
+      {
+        "id": "kale_broccoli",
+        "label": "Kale y brócoli",
+        "ingredients": [
+          {
+            "ingredientId": "kale",
+            "grams": 80
+          },
+          {
+            "ingredientId": "broccoli",
+            "grams": 170
+          }
+        ],
+        "methods": {
+          "air_fryer": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá y cortá los vegetales en tamaños parejos. Mezclá con parte del aceite del plato y cociná en una capa; mové a mitad y verificá que estén tiernos.",
+                "minutesRange": [
+                  6,
+                  10
+                ],
+                "temperatureC": 185,
+                "appliance": "air_fryer"
+              }
+            ]
+          },
+          "skillet": {
+            "status": "suggested",
+            "steps": [
+              {
+                "instruction": "Lavá, cortá y salteá en sartén a fuego medio-alto con una porción del aceite. Si hace falta, agregá un poco de agua y tapá brevemente.",
+                "minutesRange": [
+                  7,
+                  12
+                ],
+                "appliance": "skillet"
+              }
+            ]
+          },
+          "ichef": {
+            "status": "verify_appliance",
+            "steps": [
+              {
+                "instruction": "Colocá el agua mínima indicada por el manual en el vaso. Usá la vaporera o canasta compatible, sin cuchilla en movimiento en contacto con los alimentos.",
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              },
+              {
+                "instruction": "Lavá, cortá y cociná al vapor hasta que estén tiernos, sin pasarlos.",
+                "minutesRange": [
+                  7,
+                  12
+                ],
+                "appliance": "ichef",
+                "mode": "steam",
+                "speed": null
+              }
+            ]
+          }
+        },
+        "serveCold": false
+      }
+    ],
+    "seasoningProfiles": [
+      {
+        "id": "mediterranean",
+        "label": "Mediterráneo",
+        "ingredients": [
+          {
+            "ingredientId": "garlic",
+            "grams": 4
+          },
+          {
+            "ingredientId": "lemon_juice",
+            "grams": 10
+          },
+          {
+            "ingredientId": "oregano_fresh",
+            "grams": 2
+          }
+        ],
+        "instruction": "Agregá ajo durante la cocción sin quemarlo; terminá con limón y orégano."
+      },
+      {
+        "id": "lemon",
+        "label": "Limón y ajo",
+        "ingredients": [
+          {
+            "ingredientId": "garlic",
+            "grams": 3
+          },
+          {
+            "ingredientId": "lemon_juice",
+            "grams": 15
+          },
+          {
+            "ingredientId": "black_pepper",
+            "grams": 0.5
+          }
+        ],
+        "instruction": "Condimentá con ajo y pimienta; terminá con jugo de limón."
+      },
+      {
+        "id": "wok",
+        "label": "Wok con jengibre",
+        "ingredients": [
+          {
+            "ingredientId": "garlic",
+            "grams": 4
+          },
+          {
+            "ingredientId": "ginger",
+            "grams": 5
+          },
+          {
+            "ingredientId": "soy_sauce",
+            "grams": 10
+          }
+        ],
+        "instruction": "Agregá ajo y jengibre; incorporá la salsa de soja al final. Ajustá la sal según la etiqueta."
+      },
+      {
+        "id": "basil",
+        "label": "Ajo y albahaca",
+        "ingredients": [
+          {
+            "ingredientId": "garlic",
+            "grams": 3
+          },
+          {
+            "ingredientId": "basil_fresh",
+            "grams": 5
+          },
+          {
+            "ingredientId": "lemon_juice",
+            "grams": 8
+          }
+        ],
+        "instruction": "Agregá ajo y terminá con albahaca fresca y limón."
+      }
+    ],
+    "fruitOptions": [
+      {
+        "id": "blueberries",
+        "label": "Arándanos",
+        "ingredients": [
+          {
+            "ingredientId": "blueberries",
+            "grams": 100,
+            "weightBasis": "edible"
+          }
+        ]
+      },
+      {
+        "id": "banana",
+        "label": "Banana",
+        "ingredients": [
+          {
+            "ingredientId": "banana",
+            "grams": 100,
+            "weightBasis": "edible"
+          }
+        ]
+      },
+      {
+        "id": "kiwi",
+        "label": "Kiwi",
+        "ingredients": [
+          {
+            "ingredientId": "kiwi",
+            "grams": 100,
+            "weightBasis": "edible"
+          }
+        ]
+      },
+      {
+        "id": "strawberries",
+        "label": "Frutillas",
+        "ingredients": [
+          {
+            "ingredientId": "strawberries",
+            "grams": 150,
+            "weightBasis": "edible"
+          }
+        ]
+      },
+      {
+        "id": "apple",
+        "label": "Manzana",
+        "ingredients": [
+          {
+            "ingredientId": "apple",
+            "grams": 150,
+            "weightBasis": "edible"
+          }
+        ]
+      }
+    ]
+  },
+  "mainPresets": [
+    {
+      "id": "med_chicken",
+      "label": "Pollo mediterráneo",
+      "slots": {
+        "protein": "chicken",
+        "carb": "potatoes",
+        "vegetables": "broccoli_carrot",
+        "seasoning": "mediterranean"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    },
+    {
+      "id": "beef_plate",
+      "label": "Carne a la plancha",
+      "slots": {
+        "protein": "beef",
+        "carb": "potatoes",
+        "vegetables": "arugula_tomato",
+        "seasoning": "mediterranean"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    },
+    {
+      "id": "lemon_salmon",
+      "label": "Salmón al limón",
+      "slots": {
+        "protein": "salmon",
+        "carb": "potatoes",
+        "vegetables": "pepper_zucchini",
+        "seasoning": "lemon"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    },
+    {
+      "id": "shrimp_wok",
+      "label": "Wok de camarones",
+      "slots": {
+        "protein": "shrimp",
+        "carb": "brown_rice",
+        "vegetables": "pepper_zucchini",
+        "seasoning": "wok"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    },
+    {
+      "id": "med_pasta",
+      "label": "Pasta mediterránea",
+      "slots": {
+        "protein": "chicken",
+        "carb": "wholewheat_pasta",
+        "vegetables": "mushrooms_tomato",
+        "seasoning": "basil"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    },
+    {
+      "id": "lentil_salad",
+      "label": "Ensalada de lentejas con proteína",
+      "slots": {
+        "protein": "chicken",
+        "carb": "lentils",
+        "vegetables": "summer_salad",
+        "seasoning": "mediterranean"
+      },
+      "mealSlots": [
+        "lunch",
+        "dinner"
+      ],
+      "allowSubstitution": true
+    }
+  ],
+  "breakfastPresets": [
+    {
+      "id": "breakfast_yogurt_whey",
+      "label": "Bowl de yogur, whey y fruta",
+      "ingredients": [
+        {
+          "ingredientId": "greek_yogurt_plain",
+          "grams": 180
+        },
+        {
+          "ingredientId": "whey_powder",
+          "grams": 30
+        }
+      ],
+      "fruitSlot": {
+        "defaultId": "blueberries",
+        "allowedIds": [
+          "blueberries",
+          "banana",
+          "kiwi",
+          "strawberries",
+          "apple"
+        ]
+      },
+      "instruction": "Mezclá el yogur con la whey; agregá la fruta elegida. Si queda muy espeso, agregá un poco de agua. Podés incorporar la creatina diaria si aún no la tomaste.",
+      "minutes": 2,
+      "default": true
+    },
+    {
+      "id": "breakfast_shake",
+      "label": "Batido de whey con leche de avena y fruta",
+      "ingredients": [
+        {
+          "ingredientId": "whey_powder",
+          "grams": 30
+        },
+        {
+          "ingredientId": "oat_milk_unsweetened",
+          "grams": 250,
+          "weightBasis": "as_purchased"
+        }
+      ],
+      "fruitSlot": {
+        "defaultId": "banana",
+        "allowedIds": [
+          "blueberries",
+          "banana",
+          "kiwi",
+          "strawberries",
+          "apple"
+        ]
+      },
+      "instruction": "Mezclá la whey con la bebida de avena. Licuá con la fruta o comela aparte. Podés incorporar la creatina diaria si aún no la tomaste.",
+      "minutes": 2
+    }
+  ],
+  "snackPresets": [
+    {
+      "id": "snack_yogurt_fruit",
+      "label": "Yogur y fruta",
+      "ingredients": [
+        {
+          "ingredientId": "greek_yogurt_plain",
+          "grams": 180
+        }
+      ],
+      "fruitSlot": {
+        "defaultId": "kiwi",
+        "allowedIds": [
+          "blueberries",
+          "banana",
+          "kiwi",
+          "strawberries",
+          "apple"
+        ]
+      },
+      "instruction": "Lavá o pelá la fruta según corresponda y serví con yogur."
+    },
+    {
+      "id": "snack_whey",
+      "label": "Batido de whey",
+      "ingredients": [
+        {
+          "ingredientId": "whey_powder",
+          "grams": 30
+        },
+        {
+          "ingredientId": "oat_milk_unsweetened",
+          "grams": 250,
+          "weightBasis": "as_purchased"
+        }
+      ],
+      "instruction": "Mezclá en un shaker."
+    },
+    {
+      "id": "snack_bar",
+      "label": "Barrita B3st",
+      "ingredients": [
+        {
+          "ingredientId": "protein_bar",
+          "grams": 60
+        }
+      ],
+      "instruction": "Consumí según el envase."
+    }
+  ],
+  "dailySupplements": [
+    {
+      "id": "daily_creatine",
+      "label": "Creatina diaria",
+      "ingredients": [
+        {
+          "ingredientId": "creatine_monohydrate",
+          "grams": 5
+        }
+      ],
+      "doseRangeG": [
+        3,
+        5
+      ],
+      "optional": true,
+      "maxOccurrencesPerDay": 1,
+      "instruction": "Podés agregarla al desayuno o tomarla por separado. Usar la dosis acordada con tu nutricionista; no duplicar. Contabilizar una sola vez al día en el carrito si se selecciona."
+    }
+  ],
+  "shopping": {
+    "aggregateBy": [
+      "canonicalIngredientId",
+      "normalizedWeightBasis"
+    ],
+    "scaleByServings": true,
+    "excludeTapWater": true,
+    "includeSelectedFruitAndSeasoning": true,
+    "supplementsOptionalOncePerDay": true,
+    "useEdibleWeightForProduce": true,
+    "displayPurchaseWeightsAsEstimates": true,
+    "notes": [
+      "Conservá preferencias y estado de compras actuales.",
+      "No sumes gramos secos con pesos cocidos; para legumbres listas, usar peso escurrido.",
+      "Para banana/frutas con cáscara, el peso consumido es comestible; mostrar lista de compra como estimación si no hay rendimiento de compra validado.",
+      "No redondear internamente; redondear solamente al mostrar.",
+      "No agregar agua de canilla ni aceite duplicado."
+    ]
+  },
+  "foodSafety": {
+    "references": [
+      "https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling",
+      "https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely"
+    ],
+    "general": [
+      "Descongelá en heladera, separá crudos de alimentos listos para comer y lavá las manos y utensilios.",
+      "Usá termómetro de cocina; tiempos y temperaturas del aparato son aproximados y dependen del grosor y carga.",
+      "No sobrecargues la cesta, ni excedas el llenado máximo del iChef.",
+      "No inventes temperatura ni velocidad cuando la modalidad no está verificada.",
+      "Refrigerá sobras dentro de 2 h (1 h si ambiente supera 32 °C), en recipientes poco profundos. Consumí refrigeradas dentro de 3–4 días o congelá; recalentá a 74 °C."
+    ]
+  },
+  "resolutionContract": {
+    "sumOrder": [
+      "protein.ingredients",
+      "carb.ingredients",
+      "vegetableMix.ingredients",
+      "seasoningProfile.ingredients",
+      "sharedMainIngredients"
+    ],
+    "applyCustomQuantityBeforeScaling": true,
+    "presetIsDefaultsNotFrozenRecipe": true,
+    "durationIsEstimateNotSafetyGuarantee": true,
+    "methodResolution": "Resolve each selected component according to preferred method. For hybrid, resolve fallbackMethod once with cycle protection and retain explicit appliance labels. For no_cook, keep no-cook instructions. For verify_appliance, show model-check warning and any fallback. Show shared oil allocation once.",
+    "mainTitlePolicy": "Use a live title based on selected protein/carb/vegetables if any preset slot changes.",
+    "macros": "Sum grams / 100 × macros per 100g after substitutions, then scale by servings. Missing values remain unknown/partial. Never sum estimated cooked weight with raw weight macros.",
+    "ingredientMerge": "Use canonical IDs and normalize aliases/weight bases explicitly; do not merge cooked versus raw unless validated conversion exists.",
+    "legacy": "This overlay is not a replacement for existing soups or stored selections. Map into actual app schemas and migrate selected legacy recipes non-destructively."
+  }
+}

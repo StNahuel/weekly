@@ -1,11 +1,15 @@
 import { z } from 'zod';
-import { BROTH_TYPES } from '../domain/recipes/types';
+import { isValidGrams } from '../domain/recipes/modular';
+import { MAX_SUPPLEMENT_DAYS } from '../domain/recipes/shopping';
+import { BROTH_TYPES, SLOTS } from '../domain/recipes/types';
 import { recipeById, soupById } from '../seed';
 import type { WeeklyDB } from './index';
 import { SETTINGS_KEY } from './migrations';
 import { DEFAULT_SETTINGS } from './repo';
 
-export const BACKUP_SCHEMA_VERSION = 3;
+export const BACKUP_SCHEMA_VERSION = 4;
+// v4 only added optional fields (modular selections, supplement days), so v3 files import as they are.
+const READABLE_VERSIONS = [3, BACKUP_SCHEMA_VERSION] as const;
 export const MAX_IMPORT_CHARS = 2_000_000;
 export const IMPORT_TOO_LARGE = 'El archivo supera 2 MB.';
 
@@ -19,13 +23,20 @@ const entrySchema = z
     servings: z.number().int().min(1).max(20),
     proteinId: id.exactOptional(),
     soupOnly: z.boolean().exactOptional(),
+    selection: z
+      .object({
+        slots: z.partialRecord(z.enum(SLOTS), id),
+        grams: z.record(id, z.number().refine(isValidGrams)),
+      })
+      .strict()
+      .exactOptional(),
   })
   .strict();
 
 export const backupSchema = z
   .object({
     app: z.literal('weekly'),
-    schemaVersion: z.literal(BACKUP_SCHEMA_VERSION),
+    schemaVersion: z.literal(READABLE_VERSIONS),
     exportedAt: isoDateTime,
     settings: z.object({ largeText: z.boolean() }).strict(),
     soupPrefs: z
@@ -36,6 +47,7 @@ export const backupSchema = z
         id: z.literal('current'),
         entries: z.array(entrySchema).max(200),
         checked: z.array(id).max(500),
+        supplementDays: z.number().int().min(0).max(MAX_SUPPLEMENT_DAYS).exactOptional(),
         updatedAt: isoDateTime,
       })
       .strict()
@@ -87,8 +99,9 @@ export function parseImport(text: string): ParsedImport {
     return { ok: false, error: 'El archivo no es JSON válido.' };
   }
   const version = typeof json === 'object' && json !== null && 'schemaVersion' in json ? json.schemaVersion : undefined;
-  if (version !== BACKUP_SCHEMA_VERSION) {
-    return { ok: false, error: 'Este respaldo es de una versión anterior de la app y no se puede importar.' };
+  if (!READABLE_VERSIONS.some((v) => v === version)) {
+    const newer = typeof version === 'number' && version > BACKUP_SCHEMA_VERSION;
+    return { ok: false, error: `Este respaldo es de una versión ${newer ? 'más nueva' : 'anterior'} de la app y no se puede importar.` };
   }
   const result = backupSchema.safeParse(json);
   if (!result.success) {
